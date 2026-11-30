@@ -1,0 +1,62 @@
+rules_version = '2';
+// Pin Trader security rules.
+// Paste into Firebase console > Databases & Storage > Firestore > Rules, then Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isMe(uid) { return signedIn() && request.auth.uid == uid; }
+    function verified() { return signedIn() && request.auth.token.email_verified == true; }
+    function offerDoc(offerId) { return get(/databases/$(database)/documents/offers/$(offerId)).data; }
+    function isParty(data) { return signedIn() && request.auth.uid in data.parties; }
+
+    // Parent account + players. Only the parent can read or change it.
+    match /families/{uid} {
+      allow read, write: if isMe(uid);
+      // Mailing address: only the parent.
+      match /private/{docId} {
+        allow read, write: if isMe(uid);
+      }
+    }
+
+    // Trade Board posts: any signed-in parent can read; only the owner can write.
+    match /posts/{postId} {
+      allow read: if signedIn();
+      allow create: if verified()
+        && request.resource.data.familyId == request.auth.uid
+        && request.resource.data.pins.size() <= 24;
+      allow update: if isMe(resource.data.familyId)
+        && request.resource.data.familyId == request.auth.uid
+        && request.resource.data.pins.size() <= 24;
+      allow delete: if isMe(resource.data.familyId);
+    }
+
+    // Trade offers: only the two families involved can see or change them.
+    match /offers/{offerId} {
+      allow read: if isParty(resource.data);
+      allow create: if verified()
+        && request.resource.data.from.familyId == request.auth.uid
+        && request.resource.data.parties == [request.auth.uid, request.resource.data.to.familyId]
+        && request.resource.data.to.familyId != request.auth.uid
+        && request.resource.data.status == 'offered';
+      allow update: if isParty(resource.data)
+        && request.resource.data.diff(resource.data).unchangedKeys()
+             .hasAll(['from', 'to', 'give', 'get', 'parties', 'postId', 'created']);
+      allow delete: if false;
+
+      // A parent's address shared for this one trade. Each parent writes only their own.
+      // The other parent can read it only after BOTH parents approved.
+      match /addresses/{uid} {
+        allow write: if isMe(uid) && isParty(offerDoc(offerId));
+        allow read: if isMe(uid)
+          || (isParty(offerDoc(offerId)) && offerDoc(offerId).status in ['approved', 'complete']);
+      }
+    }
+
+    // Safety reports: parents can file them; only admins read them (in the console).
+    match /reports/{reportId} {
+      allow create: if signedIn() && request.resource.data.byFamily == request.auth.uid;
+      allow read, update, delete: if false;
+    }
+  }
+}

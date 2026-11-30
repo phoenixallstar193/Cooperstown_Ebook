@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pin Trader — The Road to Cooperstown</title>
+<meta name="description" content="Pin Trader: a free pin trading app for Cooperstown families. Collect your pins, keep a want list, and keep trading with other teams after your week.">
+<meta name="theme-color" content="#0d1f3c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pin Trader">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Pin Trader — Cooperstown Pin Trading App">
+<meta property="og:description" content="Snap photos of your pins, keep a want list, and keep trading with other teams after your week.">
+<meta property="og:image" content="https://phoenixallstar193.github.io/Cooperstown_Ebook/Pin_Trader/pin-trader-cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<!-- No third-party analytics: Apple Kids category and Google Families policy restrict them. -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="pin-icon-192.png">
+<link rel="icon" href="pin-icon-192.png">
+<style>
+:root{
+  --navy:#0d1f3c; --navy2:#16305a; --red:#c8102e; --gold:#c9a84c; --cream:#f6f3ec;
+  --ink:#1b2433; --muted:#667085; --line:#e3ddd0; --card:#ffffff; --good:#1f7a4d;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.4;overflow-x:clip}
+button,input,textarea,select{font:inherit;color:inherit}
+.wrap{max-width:720px;margin:0 auto}
+header{background:radial-gradient(circle at 50% 0%,var(--navy2),var(--navy) 70%);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;text-align:center}
+header .eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700}
+header h1{margin:4px 0 0;font-family:Impact,"Arial Narrow Bold","Oswald",system-ui,sans-serif;font-weight:400;letter-spacing:.04em;font-size:30px;text-transform:uppercase}
+.who{margin-top:8px;display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;cursor:pointer;max-width:100%}
+.who span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+main{padding:14px 14px 170px}
+.banner{background:#fff4d6;border:1px solid #ecd48b;color:#6b5311;border-radius:12px;padding:10px 12px;font-size:14px;margin:0 0 12px;display:flex;gap:10px;align-items:flex-start}
+.banner.warn{background:#fde7e7;border-color:#f0b4b4;color:#7a1f1f}
+.banner.info{background:#e8eefb;border-color:#bccbeb;color:#1d3561}
+.banner button{margin-left:auto;background:none;border:0;font-size:18px;line-height:1;padding:2px 6px;color:inherit;cursor:pointer}
+h2{font-size:18px;margin:18px 0 8px;display:flex;align-items:center;gap:8px}
+h2::after{content:"";flex:1;height:2px;background:var(--red);opacity:.6}
+.sub{color:var(--muted);font-size:14px;margin:0 0 10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--navy);color:#fff;font-weight:600;cursor:pointer;text-align:center}
+.btn.red{background:var(--red)}
+.btn.good{background:var(--good)}
+.btn.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}
+.btn.danger{background:#fff;color:var(--red);border:1.5px solid var(--red)}
+.btn.sm{min-height:38px;padding:0 12px;font-size:14px}
+.btn.block{width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:10px}
+input[type=text],input[type=search],input[type=date],input[type=number],input[type=email],input[type=password],input[type=tel],textarea,select{width:100%;font-size:16px;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;min-height:44px}
+textarea{min-height:76px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+label.f{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--navy);margin:12px 0 5px}
+.hint{font-size:13px;color:var(--muted);margin:4px 2px 0}
+.chips{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}
+.chip{border:1.5px solid var(--navy);background:#fff;color:var(--navy);border-radius:999px;padding:7px 14px;font-weight:600;font-size:14px;min-height:38px;cursor:pointer}
+.chip.on{background:var(--navy);color:#fff}
+.parkpick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.parkpick label{display:block;border:2px solid var(--line);background:#fff;border-radius:14px;padding:12px;cursor:pointer;text-align:center;font-weight:700;color:var(--navy);font-size:14px}
+.parkpick label .ic{display:block;font-size:26px}
+.parkpick input{position:absolute;opacity:0;pointer-events:none}
+.parkpick label.on{border-color:var(--red);background:#fff5f6}
+.count{color:var(--muted);font-size:14px;margin:4px 2px 10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:560px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.pcard{background:var(--card);border-radius:14px;overflow:hidden;border:1px solid var(--line);position:relative;cursor:pointer;box-shadow:0 1px 3px rgba(13,31,60,.08)}
+.pimg{aspect-ratio:1/1;background:#ece7da;display:flex;align-items:center;justify-content:center;font-size:44px}
+.pimg img{width:100%;height:100%;object-fit:cover;display:block}
+.pinfo{padding:8px 10px 10px}
+.pinfo b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pinfo span{display:block;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.star{position:absolute;top:6px;right:6px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.92);font-size:22px;line-height:1;color:var(--gold);cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.star.off{color:#9aa3b2}
+.ftag{position:absolute;top:8px;left:8px;background:var(--good);color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:3px 8px;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.pick .pcard.sel{outline:3px solid var(--red);outline-offset:-3px}
+.pick .tick{position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:50%;background:#fff;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff}
+.pick .pcard.sel .tick{background:var(--red);border-color:var(--red)}
+.list{display:flex;flex-direction:column;gap:10px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;gap:12px;align-items:center;cursor:pointer}
+.item .thumb{width:56px;height:56px;border-radius:10px;background:#ece7da;flex:none;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:26px}
+.item .thumb img{width:100%;height:100%;object-fit:cover}
+.item .txt{flex:1;min-width:0}
+.item .txt b{display:block;overflow-wrap:anywhere}
+.item .txt small{display:block;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.item.done .txt b{text-decoration:line-through;color:var(--muted)}
+.chk{width:30px;height:30px;border-radius:8px;border:2px solid var(--navy);background:#fff;flex:none;font-size:20px;line-height:1;color:#fff;cursor:pointer;padding:0}
+.chk.on{background:var(--good);border-color:var(--good)}
+.tag{display:inline-block;background:#e8eefb;color:var(--navy);border-radius:999px;font-size:12px;font-weight:700;padding:2px 9px;margin-top:4px}
+.tag.team{background:#fde7ea;color:var(--red)}
+.trade{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;cursor:pointer}
+.trade.act{border:2px solid var(--red)}
+.trade .top{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:13px;margin-bottom:6px;align-items:center}
+.trade .swap{font-weight:700;overflow-wrap:anywhere}
+.trade .swap i{font-style:normal;color:var(--red);margin:0 6px}
+.trade .tthumb{width:64px;height:64px;border-radius:10px;background:#ece7da;flex:none;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:26px}
+.trade .tthumb img{width:100%;height:100%;object-fit:cover}
+.trade small{display:block;color:var(--muted);margin-top:3px;overflow-wrap:anywhere}
+.pill{display:inline-block;border-radius:999px;font-size:12px;font-weight:700;padding:3px 10px;background:#e8eefb;color:var(--navy);white-space:nowrap}
+.pill.red{background:var(--red);color:#fff}
+.pill.good{background:#dff3e8;color:var(--good)}
+.pill.gray{background:#eceae5;color:var(--muted)}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.mini{width:52px;height:52px;border-radius:10px;background:#ece7da;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
+.mini img{width:100%;height:100%;object-fit:cover}
+.mini.more{font-size:14px;font-weight:700;color:var(--navy)}
+.swapline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.swapline i{font-style:normal;color:var(--red);font-weight:800;font-size:20px}
+.post{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;box-shadow:0 1px 3px rgba(13,31,60,.08)}
+.post.own{border:2px solid var(--gold);background:#fffdf6}
+.post .ptitle{font-weight:800;font-size:16px;color:var(--navy);overflow-wrap:anywhere}
+.post .pmeta{font-size:13px;color:var(--muted);margin:2px 0 6px}
+.post .ptag{font-weight:600;margin-bottom:8px}
+.post small{display:block;color:var(--muted);margin-top:8px;overflow-wrap:anywhere}
+.empty{text-align:center;color:var(--muted);padding:34px 18px;background:#fff;border:2px dashed var(--line);border-radius:14px}
+.empty .big{font-size:42px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat b{display:block;font-size:28px;color:var(--navy);line-height:1.1}
+.stat span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:4px 14px 14px}
+.card.pad{padding:14px}
+.fine{font-size:12.5px;color:var(--muted);margin:18px 2px 0}
+.disclose{font-size:13px;color:#5a4a1a;background:#fbf6e6;border:1px solid #ecd48b;border-radius:12px;padding:10px 12px;margin:14px 0 0}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:20}
+.tabs button{flex:1;border:0;background:none;padding:8px 2px 7px;min-height:58px;color:var(--muted);font-size:11.5px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;position:relative}
+.tabs button span.ic{font-size:22px;line-height:1}
+.tabs button.on{color:var(--red)}
+.tabs .badge{position:absolute;top:4px;left:calc(50% + 6px);background:var(--red);color:#fff;border-radius:999px;font-size:11px;min-width:18px;height:18px;line-height:18px;padding:0 5px}
+.fab{position:fixed;right:16px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:19;min-height:52px;padding:0 20px;border-radius:999px;border:0;background:var(--red);color:#fff;font-weight:700;font-size:16px;box-shadow:0 4px 14px rgba(200,16,46,.45);cursor:pointer}
+.overlay{position:fixed;inset:0;background:rgba(10,18,35,.55);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--cream);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+.sheet h3{margin:0 0 4px;font-size:20px}
+.sheet .btns{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.sheet .btns .btn{flex:1}
+.cbx{display:flex;gap:10px;align-items:flex-start;margin:12px 0 0;font-size:15px}
+.cbx input{width:22px;height:22px;flex:none;accent-color:var(--red);margin-top:1px}
+.phwrap{background:#fff;border:1.5px dashed var(--line);border-radius:14px;padding:10px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.ph-prev{width:84px;height:84px;border-radius:12px;background:#ece7da;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:32px;flex:none}
+.ph-prev img{width:100%;height:100%;object-fit:cover}
+.ph-btns{display:flex;gap:8px;flex-wrap:wrap}
+.steps{display:flex;gap:4px;margin:10px 0 4px}
+.steps div{flex:1;text-align:center;font-size:11px;font-weight:700;color:var(--muted)}
+.steps div::before{content:"";display:block;height:6px;border-radius:3px;background:var(--line);margin-bottom:4px}
+.steps div.done{color:var(--good)}
+.steps div.done::before{background:var(--good)}
+.steps div.now{color:var(--red)}
+.steps div.now::before{background:var(--red)}
+.msgs{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.msg{max-width:80%;padding:7px 12px;border-radius:14px;font-size:14px;background:#fff;border:1px solid var(--line);align-self:flex-start}
+.msg.me{align-self:flex-end;background:var(--navy);color:#fff;border-color:var(--navy)}
+.addr{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;white-space:pre-line;font-size:15px}
+.welcome{text-align:center;padding:10px 4px}
+.welcome .logo{width:96px;height:96px;border-radius:22px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.welcome h2{justify-content:center}
+.welcome h2::after{display:none}
+.toast{position:fixed;left:50%;bottom:calc(140px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;z-index:80;box-shadow:0 4px 14px rgba(0,0,0,.3);max-width:90vw;text-align:center}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">The Road to Cooperstown · Facebook Group</div>
+  <h1>Pin Trader</h1>
+  <div id="whobox"></div>
+</header>
+<div class="wrap">
+  <main id="main"></main>
+</div>
+<button class="fab hidden" id="fab" type="button"></button>
+<nav class="tabs hidden" id="tabs">
+  <button type="button" data-tab="collection"><span class="ic">📌</span>My Pins</button>
+  <button type="button" data-tab="wants"><span class="ic">🎯</span>Wants</button>
+  <button type="button" data-tab="board"><span class="ic">📋</span>Trade Board</button>
+  <button type="button" data-tab="offers"><span class="ic">🤝</span>Offers</button>
+  <button type="button" data-tab="me"><span class="ic">⭐</span>Me</button>
+</nav>
+<div id="modal"></div>
+<div id="toastbox"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* =====================================================================
+   PIN TRADER v2 — Firebase edition
+   - "Device" data (my pins, wants, trade log, photos) stays on the phone (IndexedDB).
+   - "Cloud" data lives in Firebase (project pin-trader-6dfac):
+       families/{uid}                    parent account + players (owner only)
+       families/{uid}/private/address    parent mailing address (owner only)
+       posts/{postId}                    Trade Board posts (any signed-in parent can read)
+       offers/{offerId}                  trade offers (only the two families)
+       offers/{offerId}/addresses/{uid}  address shared for one trade, readable by the
+                                         other family only after BOTH parents approve
+       reports/{id}                      safety reports (create only; admins read in console)
+   Security is enforced by firestore.rules, not by this file.
+   ===================================================================== */
+
+var SDK='https://www.gstatic.com/firebasejs/13.4.0/';
+var firebaseConfig={
+  apiKey:"AIzaSyCEJwFQdIkxYMwEuFvVbIih30028DzEsGg",
+  authDomain:"pin-trader-6dfac.firebaseapp.com",
+  projectId:"pin-trader-6dfac",
+  storageBucket:"pin-trader-6dfac.firebasestorage.app",
+  messagingSenderId:"749328963656",
+  appId:"1:749328963656:web:3a6d7d0c91864b8ffe607d"
+  // measurementId left out on purpose: no Google Analytics in a kids' app.
+};
+var EMU=/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]emulator\b/.test(location.search);
+var MAX_POST_PINS=24;
+
+/* ---------- helpers ---------- */
+var $ = function(s, r){ return (r||document).querySelector(s); };
+var esc = function(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); };
+var uid = function(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,9); };
+function today(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function fmtDate(s){ if(!s) return ''; var p=String(s).split('-').map(Number); if(p.length<3||isNaN(p[0])) return s; return new Date(p[0],p[1]-1,p[2]).toLocaleDateString(undefined,{month:'short',day:'numeric'}); }
+function ago(ts){ var m=Math.round((Date.now()-ts)/60000); if(m<1) return 'just now'; if(m<60) return m+'m ago'; var h=Math.round(m/60); if(h<24) return h+'h ago'; var d=Math.round(h/24); return d+'d ago'; }
+function toast(msg){
+  var box=$('#toastbox'); box.innerHTML='<div class="toast">'+esc(msg)+'</div>';
+  clearTimeout(toast.t); toast.t=setTimeout(function(){ box.innerHTML=''; },2800);
+}
+function later(fn){ setTimeout(fn,0); }
+function clean(o){ return JSON.parse(JSON.stringify(o)); }
+function busy(btn,on){ if(!btn) return; btn.disabled=on; btn.style.opacity=on?.6:1; }
+
+var PARKS={ cdp:{name:'Cooperstown Dreams Park',short:'Dreams Park',ic:'⚾'}, asv:{name:'Cooperstown All Star Village',short:'All Star Village',ic:'⭐'} };
+var DISCLAIMER='Pin Trader is an independent app made by families, for families. It is not affiliated with, endorsed by, or sponsored by Cooperstown Dreams Park or Cooperstown All Star Village.';
+var TAGLINES=['Looking to trade!','Trading our team pin!','Hunting for spinners, sliders & bobbleheads!','Trying to finish my set!','Open to any fair trade!'];
+var NOTES=['Want to trade?','Cool pins!','Would you add one more pin?','Deal!','No thanks, maybe next time','Pins are in the mail!','Got your pins, thanks!','Thanks for trading! ⚾'];
+var REPORTS=['Mean or rude','Asking for personal info','Not a fair or real trade','Pins never arrived','Something else'];
+function parkWeek(p){ return (PARKS[p.park]?PARKS[p.park].short:'')+', Week '+p.week+' '+p.year; }
+function teamLine(p){ return p.team+' ('+parkWeek(p)+')'; }
+
+/* ---------- IndexedDB (device data) ---------- */
+var idb=null, storageOK=true;
+function openDB(){
+  return new Promise(function(res,rej){
+    try{
+      var r=indexedDB.open('pin-trader-v2',1);
+      r.onupgradeneeded=function(){ var d=r.result; d.createObjectStore('cloud'); d.createObjectStore('device'); d.createObjectStore('photos'); };
+      r.onsuccess=function(){ res(r.result); };
+      r.onerror=function(){ rej(r.error); };
+    }catch(e){ rej(e); }
+  });
+}
+function idbGet(store,key){ return new Promise(function(res,rej){ var q=idb.transaction(store).objectStore(store).get(key); q.onsuccess=function(){res(q.result);}; q.onerror=function(){rej(q.error);}; }); }
+function idbPut(store,key,val){ return new Promise(function(res,rej){ var t=idb.transaction(store,'readwrite'); t.objectStore(store).put(val,key); t.oncomplete=function(){res();}; t.onerror=function(){rej(t.error);}; t.onabort=function(){rej(t.error);}; }); }
+function idbDel(store,key){ return new Promise(function(res,rej){ var t=idb.transaction(store,'readwrite'); t.objectStore(store).delete(key); t.oncomplete=function(){res();}; t.onerror=function(){rej(t.error);}; }); }
+function idbAll(store){ return new Promise(function(res,rej){ var out={}; var q=idb.transaction(store).objectStore(store).openCursor(); q.onsuccess=function(){ var c=q.result; if(c){ out[c.key]=c.value; c.continue(); } else res(out); }; q.onerror=function(){rej(q.error);}; }); }
+
+/* ---------- CLOUD (Firebase) ---------- */
+var FB=null, auth=null, db=null;
+function cloudFail(e){ console.warn(e); toast(e&&e.code==='permission-denied'?'Not allowed. Check that your parent email is verified.':'Could not save. Check your internet connection.'); throw e; }
+var Cloud={
+  status:'loading', user:null, famLoaded:false, myAddress:null, unsubs:[],
+  data:{families:{},posts:{},offers:{}}, _active:{}, _mine:{},
+  init:function(){
+    return Promise.all([import(SDK+'firebase-app.js'),import(SDK+'firebase-auth.js'),import(SDK+'firebase-firestore.js')]).then(function(m){
+      FB=Object.assign({},m[0],m[1],m[2]);
+      var app=FB.initializeApp(firebaseConfig);
+      auth=FB.getAuth(app);
+      try{ db=FB.initializeFirestore(app,{localCache:FB.persistentLocalCache({tabManager:FB.persistentMultipleTabManager()})}); }
+      catch(e){ db=FB.getFirestore(app); }
+      if(EMU){ FB.connectAuthEmulator(auth,'http://127.0.0.1:9099',{disableWarnings:true}); FB.connectFirestoreEmulator(db,'127.0.0.1',8080); }
+      FB.onAuthStateChanged(auth,Cloud.onAuth);
+    });
+  },
+  stop:function(){ Cloud.unsubs.forEach(function(u){ try{u();}catch(e){} }); Cloud.unsubs=[]; },
+  mergePosts:function(){ Cloud.data.posts=Object.assign({},Cloud._active,Cloud._mine); },
+  onAuth:function(u){
+    Cloud.stop(); save(true);
+    Cloud.user=u; Cloud.data={families:{},posts:{},offers:{}}; Cloud._active={}; Cloud._mine={}; Cloud.myAddress=null; Cloud.famLoaded=false;
+    if(!u){ Cloud.status='out'; session={familyId:null,playerId:null}; state=blankPlayerState(); render(); return; }
+    Cloud.status='in'; session.familyId=u.uid;
+    try{ session.playerId=localStorage.getItem('pt2-player-'+u.uid)||null; }catch(e){ session.playerId=null; }
+    var err=function(e){ console.warn('listener',e); };
+    Cloud.unsubs.push(FB.onSnapshot(FB.doc(db,'families',u.uid),function(s){
+      Cloud.famLoaded=true;
+      if(s.exists()){ var f=s.data(); f.id=s.id; f.players=f.players||[]; f.blocked=f.blocked||[]; Cloud.data.families[u.uid]=f; }
+      else if(!s.metadata.hasPendingWrites) delete Cloud.data.families[u.uid];
+      dataChanged();
+    },err));
+    Cloud.unsubs.push(FB.onSnapshot(FB.doc(db,'families',u.uid,'private','address'),function(s){ Cloud.myAddress=s.exists()?s.data():null; },err));
+    Cloud.unsubs.push(FB.onSnapshot(FB.query(FB.collection(db,'posts'),FB.where('active','==',true)),function(qs){
+      var m={}; qs.forEach(function(d){ var p=d.data(); p.id=d.id; m[d.id]=p; }); Cloud._active=m; Cloud.mergePosts(); dataChanged();
+    },err));
+    Cloud.unsubs.push(FB.onSnapshot(FB.query(FB.collection(db,'posts'),FB.where('familyId','==',u.uid)),function(qs){
+      var m={}; qs.forEach(function(d){ var p=d.data(); p.id=d.id; m[d.id]=p; }); Cloud._mine=m; Cloud.mergePosts(); dataChanged();
+    },err));
+    Cloud.unsubs.push(FB.onSnapshot(FB.query(FB.collection(db,'offers'),FB.where('parties','array-contains',u.uid)),function(qs){
+      var m={}; qs.forEach(function(d){ var o=d.data(); o.id=d.id; o.approvals=o.approvals||{}; o.shipped=o.shipped||{}; o.received=o.received||{}; o.notes=o.notes||[]; m[d.id]=o; }); Cloud.data.offers=m; dataChanged();
+    },err));
+    render();
+  },
+  family:function(id){ return Cloud.data.families[id]||null; },
+  player:function(fid,pid){ var f=Cloud.family(fid); return f?(f.players.find(function(p){return p.id===pid;})||null):null; },
+  post:function(id){ return Cloud.data.posts[id]||null; },
+  activePosts:function(){ return Object.values(Cloud.data.posts).filter(function(p){ return p.active; }); },
+  offer:function(id){ return Cloud.data.offers[id]||null; },
+  offersFor:function(pid){ return Object.values(Cloud.data.offers).filter(function(o){ return o.from.playerId===pid||o.to.playerId===pid; }); },
+  saveFamily:function(f){ Cloud.data.families[f.id]=f; var c=clean(f); delete c.id; return FB.setDoc(FB.doc(db,'families',f.id),c).catch(cloudFail); },
+  savePost:function(p){ p.updated=Date.now(); Cloud._mine[p.id]=p; Cloud.mergePosts(); var c=clean(p); delete c.id; return FB.setDoc(FB.doc(db,'posts',p.id),c).catch(cloudFail); },
+  createOffer:function(o){ Cloud.data.offers[o.id]=o; var c=clean(o); delete c.id; return FB.setDoc(FB.doc(db,'offers',o.id),c).catch(function(e){ delete Cloud.data.offers[o.id]; cloudFail(e); }); },
+  updateOffer:function(id,fn){
+    var ref=FB.doc(db,'offers',id);
+    return FB.runTransaction(db,function(tx){
+      return tx.get(ref).then(function(s){
+        if(!s.exists()) throw new Error('This offer is gone');
+        var o=s.data(); o.approvals=o.approvals||{}; o.shipped=o.shipped||{}; o.received=o.received||{}; o.notes=o.notes||[];
+        if(fn(o)===false) throw new Error('stale');
+        o.updated=Date.now(); tx.set(ref,clean(o)); return o;
+      });
+    }).then(function(o){ o.id=id; Cloud.data.offers[id]=o; return o; });
+  },
+  saveAddress:function(a){ Cloud.myAddress=a; return FB.setDoc(FB.doc(db,'families',Cloud.user.uid,'private','address'),clean(a)).catch(cloudFail); },
+  shareAddress:function(offerId){ return FB.setDoc(FB.doc(db,'offers',offerId,'addresses',Cloud.user.uid),clean(Cloud.myAddress)); },
+  getAddress:function(offerId,famId){ return FB.getDoc(FB.doc(db,'offers',offerId,'addresses',famId)).then(function(s){ return s.exists()?s.data():null; }); },
+  report:function(r){ r.created=Date.now(); return FB.addDoc(FB.collection(db,'reports'),clean(r)).catch(cloudFail); }
+};
+var dcTimer=null;
+function dataChanged(){
+  clearTimeout(dcTimer);
+  dcTimer=setTimeout(function(){
+    var f=myFamily();
+    if(f&&f.players.length&&!Cloud.player(f.id,session.playerId)) setPlayer(f.id,f.players[0].id);
+    render();
+  },40);
+}
+function verified(){ return !!(Cloud.user&&Cloud.user.emailVerified); }
+function needVerified(fn){
+  if(verified()) return fn();
+  openSheet({ title:'Verify your parent email first',
+    intro:'We sent a link to '+(Cloud.user?Cloud.user.email:'your email')+'. Tap it, then come back and tap "I verified". Posting and trading unlock after that.',
+    body:'<div class="stack"><button type="button" class="btn red block" id="iv">I verified</button><button type="button" class="btn ghost block" id="rs">Send the email again</button></div>',
+    mount:function(s){
+      $('#iv',s).addEventListener('click',function(){ refreshVerified().then(function(ok){ if(ok){ closeSheet(); render(); later(fn); } else toast('Not verified yet. Check your inbox and spam folder.'); }); });
+      $('#rs',s).addEventListener('click',resendVerify);
+    } });
+}
+function refreshVerified(){ if(!Cloud.user) return Promise.resolve(false); return Cloud.user.reload().then(function(){ return Cloud.user.getIdToken(true); }).then(function(){ return verified(); }).catch(function(){ return false; }); }
+function resendVerify(){ FB.sendEmailVerification(Cloud.user).then(function(){ toast('Email sent'); }).catch(function(e){ toast(authMsg(e)); }); }
+function authMsg(e){
+  var c=(e&&e.code)||'';
+  return ({'auth/email-already-in-use':'That email already has an account. Sign in instead.','auth/invalid-credential':'Email or password is not right.','auth/wrong-password':'Email or password is not right.','auth/user-not-found':'Email or password is not right.',
+    'auth/weak-password':'Use a password with at least 8 characters.','auth/invalid-email':'Enter a valid email.','auth/network-request-failed':'No internet connection. Try again.',
+    'auth/too-many-requests':'Too many tries. Wait a few minutes and try again.','auth/requires-recent-login':'For safety, sign out and sign back in, then try again.'})[c]||'Something went wrong. Try again.';
+}
+function hashPin(pin){
+  var data=new TextEncoder().encode('pintrader:'+(Cloud.user?Cloud.user.uid:'')+':'+pin);
+  return crypto.subtle.digest('SHA-256',data).then(function(b){ return Array.from(new Uint8Array(b)).map(function(x){ return x.toString(16).padStart(2,'0'); }).join(''); });
+}
+
+/* ---------- DEVICE (per player, stays on this phone) ---------- */
+function blankPlayerState(){
+  return { profile:{brought:'',teamPinDesc:'',teamPinPhoto:null}, pins:[], wants:[], trades:[], wrap:{favTrade:'',hardest:'',stillHunting:'',story:''} };
+}
+var Device={ cache:{} };
+var photos={}, thumbCache={};
+var state=blankPlayerState();
+var saveTimer=null;
+function save(now){
+  clearTimeout(saveTimer);
+  var pid=session.playerId, snap=state;
+  var go=function(){ if(!idb||!pid) return; idbPut('device','player:'+pid,snap).catch(function(){ storageOK=false; }); };
+  if(now) go(); else saveTimer=setTimeout(go,300);
+}
+document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden') save(true); });
+window.addEventListener('pagehide',function(){ save(true); });
+function putPhoto(dataUrl){ var id=uid(); photos[id]=dataUrl; if(idb) idbPut('photos',id,dataUrl).catch(function(){ storageOK=false; }); return id; }
+function dropPhoto(id){ if(!id) return; delete photos[id]; delete thumbCache[id]; if(idb) idbDel('photos',id).catch(function(){}); }
+function loadPlayerState(pid){
+  if(!Device.cache[pid]) Device.cache[pid]=blankPlayerState();
+  var s=Device.cache[pid], b=blankPlayerState();
+  s.profile=Object.assign(b.profile,s.profile||{}); s.wrap=Object.assign(b.wrap,s.wrap||{});
+  s.pins=s.pins||[]; s.wants=s.wants||[]; s.trades=s.trades||[];
+  return s;
+}
+
+/* ---------- session ---------- */
+var session={familyId:null,playerId:null};
+function myFamily(){ return Cloud.family(session.familyId); }
+function me(){ return session.familyId&&session.playerId ? Cloud.player(session.familyId,session.playerId) : null; }
+function setPlayer(fid,pid){
+  save(true);
+  session.familyId=fid; session.playerId=pid;
+  try{ if(fid&&pid) localStorage.setItem('pt2-player-'+fid,pid); }catch(e){}
+  state=pid?loadPlayerState(pid):blankPlayerState();
+}
+
+/* ---------- images ---------- */
+function compress(file){
+  return new Promise(function(res,rej){
+    var url=URL.createObjectURL(file), img=new Image();
+    img.onload=function(){
+      var s=Math.min(1,720/Math.max(img.width,img.height));
+      var c=document.createElement('canvas'); c.width=Math.max(1,Math.round(img.width*s)); c.height=Math.max(1,Math.round(img.height*s));
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg',0.72));
+    };
+    img.onerror=function(){ URL.revokeObjectURL(url); rej(new Error('Could not read that photo')); };
+    img.src=url;
+  });
+}
+/* small copy (about 20 KB) that is shared on the Trade Board and in offers */
+function thumbOf(id){
+  var src=id&&photos[id];
+  if(!src) return Promise.resolve(null);
+  if(thumbCache[id]) return Promise.resolve(thumbCache[id]);
+  return new Promise(function(res){
+    var img=new Image();
+    img.onload=function(){
+      var s=Math.min(1,320/Math.max(img.width,img.height));
+      var c=document.createElement('canvas'); c.width=Math.max(1,Math.round(img.width*s)); c.height=Math.max(1,Math.round(img.height*s));
+      var x=c.getContext('2d'); x.fillStyle='#ece7da'; x.fillRect(0,0,c.width,c.height); x.drawImage(img,0,0,c.width,c.height);
+      try{ var d=c.toDataURL('image/jpeg',0.7); thumbCache[id]=d; res(d); }catch(e){ res(null); }
+    };
+    img.onerror=function(){ res(null); };
+    img.src=src;
+  });
+}
+function shareSnap(pin){ return thumbOf(pin.photo).then(function(t){ return {srcId:pin.id,name:pin.name,team:pin.team||'',photo:t}; }); }
+function shareSnaps(pins){ return Promise.all(pins.slice(0,MAX_POST_PINS).map(shareSnap)); }
+
+/* ---------- photo picker widget ---------- */
+function photoWidgetHTML(){
+  return '<div class="phwrap"><div class="ph-prev"></div><div class="ph-btns">'+
+    '<label class="btn sm">📷 Take photo<input type="file" accept="image/*" capture="environment" hidden data-ph="cam"></label>'+
+    '<label class="btn sm ghost">🖼️ Choose<input type="file" accept="image/*" hidden data-ph="pick"></label>'+
+    '<button type="button" class="btn sm danger" data-ph="rm">Remove</button></div></div>';
+}
+function mountPhoto(root, initialId, onChange){
+  var change;
+  var prev=$('.ph-prev',root), rm=$('[data-ph=rm]',root);
+  function show(){
+    var src = change===undefined ? (initialId?photos[initialId]:null) : change;
+    prev.innerHTML = src ? '<img alt="" src="'+esc(src)+'">' : '📌';
+    rm.classList.toggle('hidden', !src);
+  }
+  function handle(e){
+    var f=e.target.files && e.target.files[0]; e.target.value='';
+    if(!f) return;
+    compress(f).then(function(d){ change=d; show(); if(onChange) onChange(d); }).catch(function(err){ toast(err.message||'Photo failed'); });
+  }
+  root.querySelectorAll('input[type=file][data-ph]').forEach(function(i){ i.addEventListener('change',handle); });
+  rm.addEventListener('click',function(){ change=null; show(); if(onChange) onChange(null); });
+  show();
+  return { value:function(){ return change; } };
+}
+function applyPhoto(item, key, result){
+  if(result===undefined) return;
+  if(item[key]) dropPhoto(item[key]);
+  item[key] = result ? putPhoto(result) : null;
+}
+function imgOr(src,fallback){ return src?'<img alt="" src="'+esc(src)+'">':(fallback||'📌'); }
+
+/* ---------- sheets ---------- */
+function closeSheet(){ $('#modal').innerHTML=''; document.body.style.overflow=''; }
+function openSheet(opts){
+  var m=$('#modal');
+  m.innerHTML='<div class="overlay"><div class="sheet" role="dialog" aria-modal="true"><h3>'+esc(opts.title)+'</h3>'+(opts.intro?'<p class="sub">'+esc(opts.intro)+'</p>':'')+
+    (opts.body||'')+'<div class="btns">'+
+    (opts.onSave?'<button type="button" class="btn red" data-act="save">'+esc(opts.saveLabel||'Save')+'</button>':'')+
+    (opts.noCancel?'':'<button type="button" class="btn ghost" data-act="cancel">'+(opts.onSave?'Cancel':'Close')+'</button>')+
+    (opts.onDelete?'<button type="button" class="btn danger" data-act="del">Delete</button>':'')+
+    '</div></div></div>';
+  document.body.style.overflow='hidden';
+  var sheet=$('.sheet',m);
+  if(!opts.noCancel){
+    m.firstChild.addEventListener('click',function(e){ if(e.target===m.firstChild) closeSheet(); });
+    $('[data-act=cancel]',sheet).addEventListener('click',closeSheet);
+  }
+  if(opts.onSave) $('[data-act=save]',sheet).addEventListener('click',function(){ if(opts.onSave(sheet,$('[data-act=save]',sheet))!==false) closeSheet(); });
+  if(opts.onDelete) $('[data-act=del]',sheet).addEventListener('click',function(){
+    confirmSheet('Delete this? This can\'t be undone.','Delete',function(){ opts.onDelete(); closeSheet(); render(); });
+  });
+  if(opts.mount) opts.mount(sheet);
+  return sheet;
+}
+function confirmSheet(msg,okLabel,onOk){
+  var m=document.createElement('div');
+  m.innerHTML='<div class="overlay" style="z-index:70"><div class="sheet"><h3>Are you sure?</h3><p class="sub">'+esc(msg)+'</p><div class="btns"><button type="button" class="btn red" data-y>'+esc(okLabel||'OK')+'</button><button type="button" class="btn ghost" data-n>Cancel</button></div></div></div>';
+  document.body.appendChild(m);
+  var done=function(){ m.remove(); };
+  $('[data-n]',m).addEventListener('click',done);
+  m.firstChild.addEventListener('click',function(e){ if(e.target===m.firstChild) done(); });
+  $('[data-y]',m).addEventListener('click',function(){ done(); onOk(); });
+}
+function val(sheet,name){ var el=sheet.querySelector('[name='+name+']'); return el ? el.value.trim() : ''; }
+function field(label,name,value,ph,type,extra){
+  return '<label class="f">'+esc(label)+'</label><input type="'+(type||'text')+'" name="'+name+'" value="'+esc(value||'')+'" placeholder="'+esc(ph||'')+'" autocomplete="off"'+(extra||'')+'>';
+}
+function area(label,name,value,ph){
+  return '<label class="f">'+esc(label)+'</label><textarea name="'+name+'" placeholder="'+esc(ph||'')+'">'+esc(value||'')+'</textarea>';
+}
+function selectHTML(name,options,current){
+  return '<select name="'+name+'">'+options.map(function(o){ return '<option'+(o===current?' selected':'')+'>'+esc(o)+'</option>'; }).join('')+'</select>';
+}
+function parkPickHTML(current){
+  return '<label class="f">Which park? (required)</label><div class="parkpick">'+
+    Object.keys(PARKS).map(function(k){ return '<label class="'+(k===current?'on':'')+'" data-park="'+k+'"><input type="radio" name="park" value="'+k+'"'+(k===current?' checked':'')+'><span class="ic">'+PARKS[k].ic+'</span>'+esc(PARKS[k].name)+'</label>'; }).join('')+'</div>';
+}
+function mountParkPick(s){
+  s.querySelectorAll('.parkpick label').forEach(function(l){ l.addEventListener('click',function(){
+    s.querySelectorAll('.parkpick label').forEach(function(x){ x.classList.toggle('on',x===l); }); $('input',l).checked=true;
+  }); });
+}
+function checkedVal(s,name){ var el=s.querySelector('[name='+name+']:checked'); return el?el.value:''; }
+var PIN_ATTR=' inputmode="numeric" maxlength="8" autocomplete="off"';
+
+/* ---------- parent gate (Apple/Google kids' rules) ---------- */
+function parentGate(why, ok){
+  var f=myFamily(); if(!f) return;
+  openSheet({ title:'Grown-up check', intro:why+' Enter the parent PIN to continue.',
+    body:field('Parent PIN','pin','','4 to 8 digits','password',PIN_ATTR)+'<p class="hint">Forgot it? Sign out, sign back in with your password, and set a new PIN in Parent settings.</p>',
+    saveLabel:'Continue',
+    mount:function(s){ var i=$('[name=pin]',s); setTimeout(function(){ try{i.focus();}catch(e){} },50); },
+    onSave:function(s){
+      hashPin(val(s,'pin')).then(function(h){ if(h!==f.pinHash){ toast('That PIN is not right'); return; } closeSheet(); later(ok); });
+      return false;
+    }
+  });
+}
+
+/* ---------- accounts ---------- */
+function consentHTML(){
+  return '<div class="disclose">'+esc(DISCLAIMER)+'</div>'+
+    '<label class="cbx"><input type="checkbox" name="ack"> I understand Pin Trader is not affiliated with Cooperstown Dreams Park or Cooperstown All Star Village.</label>'+
+    '<label class="cbx"><input type="checkbox" name="consent"> I am the parent or legal guardian, and I agree to the Terms of Use and Privacy Policy, including my child\'s use of this app.</label>'+
+    '<p class="hint">Terms of Use and Privacy Policy: drafts pending legal review.</p>';
+}
+function checkConsent(s){
+  if(!s.querySelector('[name=ack]').checked){ toast('Please check the box about park affiliation'); return false; }
+  if(!s.querySelector('[name=consent]').checked){ toast('Parent consent is required'); return false; }
+  return true;
+}
+function newFamily(uidv,parent,email,pinHash){ return {id:uidv,parent:parent,email:email,pinHash:pinHash,players:[],blocked:[],created:Date.now(),consent:{at:Date.now(),disclaimerAck:true,terms:'draft-2026-11'}}; }
+function signUp(){
+  openSheet({ title:'Create a parent account',
+    intro:'A parent or guardian creates the account, then adds each player. Kids never sign up on their own.',
+    body:field('Parent first and last name','parent','','')+field('Parent email','email','','you@example.com','email')+
+      field('Password','pw','','At least 8 characters','password',' autocomplete="new-password"')+
+      field('Create a parent PIN','pin','','4 to 8 digits','password',PIN_ATTR)+
+      '<p class="hint">The PIN is a quick grown-up check for approving trades and posts. Keep it from your player.</p>'+
+      field('Confirm parent PIN','pin2','','','password',PIN_ATTR)+consentHTML(),
+    saveLabel:'Create account',
+    onSave:function(s,btn){
+      var parent=val(s,'parent'), email=val(s,'email'), pw=$('[name=pw]',s).value, pin=val(s,'pin');
+      if(!parent){ toast('Enter the parent name'); return false; }
+      if(!/^\S+@\S+\.\S+$/.test(email)){ toast('Enter a valid email'); return false; }
+      if(pw.length<8){ toast('Use a password with at least 8 characters'); return false; }
+      if(!/^\d{4,8}$/.test(pin)){ toast('The PIN needs 4 to 8 numbers'); return false; }
+      if(pin!==val(s,'pin2')){ toast('The PINs do not match'); return false; }
+      if(!checkConsent(s)) return false;
+      busy(btn,true);
+      FB.createUserWithEmailAndPassword(auth,email,pw).then(function(cred){
+        return hashPin(pin).then(function(h){ return Cloud.saveFamily(newFamily(cred.user.uid,parent,email,h)); }).then(function(){
+          FB.sendEmailVerification(cred.user).catch(function(){});
+          closeSheet(); render(); toast('Account created! Check your email to verify.');
+        });
+      }).catch(function(e){ busy(btn,false); if(e&&e.code) toast(authMsg(e)); });
+      return false;
+    }
+  });
+}
+function finishSetup(){
+  openSheet({ title:'Finish setting up', intro:'Signed in as '+Cloud.user.email+'. A few details to finish your parent account.',
+    body:field('Parent first and last name','parent','','')+field('Create a parent PIN','pin','','4 to 8 digits','password',PIN_ATTR)+field('Confirm parent PIN','pin2','','','password',PIN_ATTR)+consentHTML(),
+    saveLabel:'Continue',
+    onSave:function(s,btn){
+      var parent=val(s,'parent'), pin=val(s,'pin');
+      if(!parent){ toast('Enter the parent name'); return false; }
+      if(!/^\d{4,8}$/.test(pin)||pin!==val(s,'pin2')){ toast('Enter matching 4 to 8 digit PINs'); return false; }
+      if(!checkConsent(s)) return false;
+      busy(btn,true);
+      hashPin(pin).then(function(h){ return Cloud.saveFamily(newFamily(Cloud.user.uid,parent,Cloud.user.email,h)); }).then(function(){ closeSheet(); render(); }).catch(function(){ busy(btn,false); });
+      return false;
+    }
+  });
+}
+function signIn(){
+  openSheet({ title:'Parent sign in',
+    body:field('Parent email','email','','','email')+field('Password','pw','','','password',' autocomplete="current-password"')+
+      '<p class="hint"><a href="#" id="fp">Forgot your password?</a></p>',
+    saveLabel:'Sign in',
+    mount:function(s){ $('#fp',s).addEventListener('click',function(e){ e.preventDefault();
+      var email=val(s,'email'); if(!/^\S+@\S+\.\S+$/.test(email)){ toast('Type your email above first'); return; }
+      FB.sendPasswordResetEmail(auth,email).then(function(){ toast('Password reset email sent'); }).catch(function(e){ toast(authMsg(e)); }); }); },
+    onSave:function(s,btn){
+      busy(btn,true);
+      FB.signInWithEmailAndPassword(auth,val(s,'email'),$('[name=pw]',s).value).then(function(){ closeSheet(); toast('Welcome back!'); })
+        .catch(function(e){ busy(btn,false); toast(authMsg(e)); });
+      return false;
+    }
+  });
+}
+function doSignOut(){ save(true); closeSheet(); ui.tab='collection'; FB.signOut(auth).catch(function(){}); }
+function editPlayer(pid, firstTime){
+  var f=myFamily(); if(!f) return;
+  var p=pid?f.players.find(function(x){return x.id===pid;}):null;
+  var year=new Date().getFullYear();
+  openSheet({ title:p?'Edit player':'Add your player',
+    intro:'Other families see the team name, park, week and your player\'s first name only. Never a last name, address or phone number.',
+    body:field('Player first name or nickname','name',p&&p.name,'e.g. Max')+
+      field('Team name','team',p&&p.team,'e.g. Ohio Thunder 12U')+
+      parkPickHTML(p&&p.park)+
+      '<div class="row"><div style="flex:1;min-width:120px">'+field('Week #','week',p&&p.week,'e.g. 7','number',' inputmode="numeric" min="1" max="20"')+'</div>'+
+      '<div style="flex:1;min-width:120px">'+field('Year','year',(p&&p.year)||String(year),'','number',' inputmode="numeric"')+'</div></div>'+
+      (firstTime?'<p class="hint" style="margin-top:14px"><a href="#" id="so">Sign out</a></p>':''),
+    saveLabel:p?'Save':'Add player',
+    noCancel:!!firstTime,
+    mount:function(s){ mountParkPick(s); var so=$('#so',s); if(so) so.addEventListener('click',function(e){ e.preventDefault(); doSignOut(); }); },
+    onSave:function(s){
+      var name=val(s,'name'), team=val(s,'team'), park=checkedVal(s,'park'), week=val(s,'week'), yr=val(s,'year');
+      if(!name){ toast('Enter your player\'s first name'); return false; }
+      if(!team){ toast('Enter the team name'); return false; }
+      if(!park){ toast('Pick Dreams Park or All Star Village'); return false; }
+      if(!/^\d{1,2}$/.test(week)){ toast('Enter the week number'); return false; }
+      if(!/^\d{4}$/.test(yr)){ toast('Enter the year'); return false; }
+      var item=p||{id:uid()};
+      item.name=name.split(' ')[0].slice(0,20); item.team=team.slice(0,60); item.park=park; item.week=String(Number(week)); item.year=yr;
+      if(!p) f.players.push(item);
+      Cloud.saveFamily(f).catch(function(){});
+      var post=Cloud.post('post_'+item.id);
+      if(post){ post.name=item.name; post.team=item.team; post.park=item.park; post.week=item.week; post.year=item.year; Cloud.savePost(post).catch(function(){}); }
+      if(!p||session.playerId===item.id) setPlayer(f.id,item.id);
+      render(); toast(p?'Player saved':'Welcome, '+item.name+'! 📌');
+    }
+  });
+}
+function addressSheet(after){
+  var f=myFamily(), a=Cloud.myAddress||{};
+  openSheet({ title:'Parent mailing address',
+    intro:'Only the other family\'s parent sees this, and only after both parents approve a trade. Players never see it.',
+    body:field('Name on the envelope','name',a.name||f.parent,'')+field('Street address','line1',a.line1,'')+field('Apt / unit (optional)','line2',a.line2,'')+
+      '<div class="row"><div style="flex:2;min-width:140px">'+field('City','city',a.city,'')+'</div><div style="flex:1;min-width:70px">'+field('State','st',a.st,'')+'</div><div style="flex:1;min-width:90px">'+field('ZIP','zip',a.zip,'','text',' inputmode="numeric"')+'</div></div>',
+    saveLabel:'Save address',
+    onSave:function(s){
+      var na={name:val(s,'name'),line1:val(s,'line1'),line2:val(s,'line2'),city:val(s,'city'),st:val(s,'st'),zip:val(s,'zip')};
+      if(!na.name||!na.line1||!na.city||!na.st||!na.zip){ toast('Fill in the full address'); return false; }
+      Cloud.saveAddress(na).then(function(){ toast('Address saved'); if(after) after(); }).catch(function(){});
+    }
+  });
+}
+function fmtAddr(a){ return [a.name,a.line1,a.line2,a.city+', '+a.st+' '+a.zip].filter(Boolean).join('\n'); }
+function parentSettings(){
+  var f=myFamily();
+  openSheet({ title:'Parent settings',
+    body:field('Parent name','parent',f.parent,'')+
+      '<label class="f">Parent email</label><div class="addr">'+esc(Cloud.user.email)+(verified()?' ✓ verified':' (not verified yet)')+'</div>'+
+      field('New parent PIN (leave blank to keep)','pin','','','password',PIN_ATTR)+
+      '<label class="f">Mailing address</label><div class="addr">'+(Cloud.myAddress?esc(fmtAddr(Cloud.myAddress)):'Not added yet. You will be asked when you approve your first trade.')+'</div>'+
+      '<div class="row" style="margin-top:8px"><button type="button" class="btn sm ghost" id="eaddr">'+(Cloud.myAddress?'Edit address':'Add address')+'</button><button type="button" class="btn sm ghost" id="pwr">Change password</button></div>'+
+      '<label class="f">Blocked teams</label><div id="blk"></div>'+
+      '<label class="f">Players</label><div class="stack" id="pls"></div>'+
+      '<div class="row" style="margin-top:10px"><button type="button" class="btn sm" id="addp">+ Add another player</button></div>'+
+      '<label class="f">Account</label><div class="row"><button type="button" class="btn sm danger" id="del">Delete account</button></div>',
+    saveLabel:'Save',
+    mount:function(s){
+      $('#eaddr',s).addEventListener('click',function(){ addressSheet(); });
+      $('#pwr',s).addEventListener('click',function(){ FB.sendPasswordResetEmail(auth,Cloud.user.email).then(function(){ toast('We emailed you a link to change your password'); }).catch(function(e){ toast(authMsg(e)); }); });
+      $('#addp',s).addEventListener('click',function(){ editPlayer(null); });
+      $('#del',s).addEventListener('click',deleteAccount);
+      $('#pls',s).innerHTML=f.players.map(function(p){ return '<div class="item" data-p="'+p.id+'"><div class="txt"><b>'+esc(p.name)+'</b><small>'+esc(teamLine(p))+'</small></div><span class="pill">Edit</span></div>'; }).join('');
+      s.querySelectorAll('[data-p]').forEach(function(el){ el.addEventListener('click',function(){ editPlayer(el.dataset.p); }); });
+      var b=$('#blk',s);
+      if(!(f.blocked||[]).length) b.innerHTML='<p class="hint">None.</p>';
+      else { b.innerHTML=f.blocked.map(function(x){ return '<div class="item"><div class="txt"><b>'+esc(x.label)+'</b></div><button type="button" class="btn sm ghost" data-ub="'+esc(x.familyId)+'">Unblock</button></div>'; }).join('');
+        b.querySelectorAll('[data-ub]').forEach(function(btn){ btn.addEventListener('click',function(){ f.blocked=f.blocked.filter(function(x){return x.familyId!==btn.dataset.ub;}); Cloud.saveFamily(f).catch(function(){}); btn.closest('.item').remove(); render(); }); }); }
+    },
+    onSave:function(s){
+      var pin=val(s,'pin');
+      if(pin&&!/^\d{4,8}$/.test(pin)){ toast('The PIN needs 4 to 8 numbers'); return false; }
+      f.parent=val(s,'parent')||f.parent;
+      (pin?hashPin(pin).then(function(h){ f.pinHash=h; }):Promise.resolve()).then(function(){ return Cloud.saveFamily(f); }).then(function(){ render(); toast('Settings saved'); }).catch(function(){});
+    }
+  });
+}
+function deleteAccount(){
+  confirmSheet('Permanently delete this parent account, its players and Trade Board posts? Pins saved on this phone stay until you erase them. This cannot be undone.','Delete account',function(){
+    var u=Cloud.user, id=u.uid;
+    FB.getDocs(FB.query(FB.collection(db,'posts'),FB.where('familyId','==',id))).then(function(qs){
+      var b=FB.writeBatch(db);
+      qs.forEach(function(d){ b.delete(d.ref); });
+      b.delete(FB.doc(db,'families',id,'private','address'));
+      b.delete(FB.doc(db,'families',id));
+      return b.commit();
+    }).then(function(){ return FB.deleteUser(u); }).then(function(){ closeSheet(); toast('Account deleted'); })
+    .catch(function(e){ toast(e&&e.code==='auth/requires-recent-login'?'For safety, sign out, sign back in, then delete again.':'Could not delete. Check your connection and try again.'); });
+  });
+}
+function isBlocked(fid){ var f=myFamily(); return !!(f&&(f.blocked||[]).some(function(b){return b.familyId===fid;})); }
+function blockTeam(fid,label){
+  var f=myFamily();
+  if(!isBlocked(fid)) f.blocked.push({familyId:fid,label:label});
+  Cloud.saveFamily(f).catch(function(){}); render(); toast('Blocked. You won\'t see their posts or offers.');
+}
+function reportSheet(target){
+  openSheet({ title:'Report a problem', intro:'A grown-up on the Pin Trader team will look at this. Pick the reason.',
+    body:'<label class="f">Reason</label>'+selectHTML('reason',REPORTS,REPORTS[0]),
+    saveLabel:'Send report',
+    onSave:function(s){
+      Cloud.report({reason:val(s,'reason'),targetType:target.type,targetId:target.id,targetFamily:target.familyId,byFamily:session.familyId,byPlayer:session.playerId})
+        .then(function(){ toast('Thanks for telling us. We will review it.'); }).catch(function(){});
+    }
+  });
+}
+
+/* ---------- tabs + render ---------- */
+var ui={ tab:'collection', q:'', pinFilter:'all', bq:'', boardPark:'all' };
+function setTab(t){ ui.tab=t; render(); window.scrollTo(0,0); }
+document.querySelectorAll('#tabs button').forEach(function(b){ b.addEventListener('click',function(){ setTab(b.dataset.tab); }); });
+
+function banners(){
+  var h='';
+  if(!storageOK) h+='<div class="banner warn"><span>⚠️ Saving is turned off in this browser (private mode?). Your pins will be lost when you close the page.</span></div>';
+  if(Cloud.user&&!verified()) h+='<div class="banner info" id="vb"><span>✉️ <b>Verify your parent email</b> to unlock posting and trading. We sent a link to '+esc(Cloud.user.email)+'.<br><button type="button" class="btn sm" id="vbok" style="margin-top:6px">I verified</button> <button type="button" class="btn sm ghost" id="vbre" style="margin-top:6px">Resend</button></span></div>';
+  var standalone=(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone;
+  var dismissed=false; try{ dismissed=localStorage.getItem('pt-hint')==='1'; }catch(e){}
+  if(!standalone && !dismissed) h+='<div class="banner" id="hint"><span>📲 <b>Install it:</b> in your browser menu, choose <b>Add to Home Screen</b> (on iPhone: Share ▸ Add to Home Screen).</span><button type="button" aria-label="Dismiss">✕</button></div>';
+  return h;
+}
+function renderHeader(){
+  var p=me(), box=$('#whobox');
+  if(!p){ box.innerHTML=''; return; }
+  box.innerHTML='<button type="button" class="who" id="whobtn"><span>'+esc(p.name)+' · '+esc(p.team)+' · '+esc(parkWeek(p))+'</span> ▾</button>';
+  $('#whobtn').addEventListener('click',switchPlayer);
+}
+function switchPlayer(){
+  var f=myFamily();
+  openSheet({ title:'Who is trading?',
+    body:'<div class="stack">'+f.players.map(function(p){ return '<div class="item" data-p="'+p.id+'"><div class="txt"><b>'+esc(p.name)+(p.id===session.playerId?' ✓':'')+'</b><small>'+esc(teamLine(p))+'</small></div></div>'; }).join('')+'</div>'+
+      '<div class="row" style="margin-top:12px"><button type="button" class="btn sm ghost" id="addp">+ Add a player (parent)</button></div>',
+    mount:function(s){
+      s.querySelectorAll('[data-p]').forEach(function(el){ el.addEventListener('click',function(){ setPlayer(f.id,el.dataset.p); closeSheet(); render(); }); });
+      $('#addp',s).addEventListener('click',function(){ parentGate('Adding a player is a parent step.',function(){ editPlayer(null); }); });
+    }
+  });
+}
+function myOffers(){ var p=me(); if(!p) return []; return Cloud.offersFor(p.id).filter(function(o){ var other=o.from.playerId===p.id?o.to:o.from; return !isBlocked(other.familyId); }); }
+function simpleScreen(main,html){ $('#tabs').classList.add('hidden'); $('#fab').classList.add('hidden'); main.innerHTML=html; }
+function render(){
+  var main=$('#main'), fab=$('#fab'), tabs=$('#tabs');
+  renderHeader();
+  if(Cloud.status==='loading'){ simpleScreen(main,'<div class="empty"><div class="big">⚾</div><p>Loading Pin Trader…</p></div>'); return; }
+  if(Cloud.status==='error'){ simpleScreen(main,'<div class="empty"><div class="big">📡</div><p>Pin Trader could not connect.<br>Check your internet connection, then try again.</p><button type="button" class="btn red" onclick="location.reload()">Try again</button></div>'); return; }
+  if(Cloud.status==='out'){ simpleScreen(main,''); viewWelcome(main); return; }
+  var f=myFamily();
+  if(!f){
+    if(!Cloud.famLoaded){ simpleScreen(main,'<div class="empty"><div class="big">⚾</div><p>Loading your account…</p></div>'); return; }
+    simpleScreen(main,'<div class="card pad"><b>Almost done!</b><p class="sub">Finish setting up your parent account.</p><div class="row"><button type="button" class="btn red" id="fs">Finish setup</button><button type="button" class="btn ghost" id="so">Sign out</button></div></div>');
+    $('#fs',main).addEventListener('click',finishSetup); $('#so',main).addEventListener('click',doSignOut); return;
+  }
+  if(!me()){
+    simpleScreen(main,banners()+'<div class="card pad"><b>Add your player</b><p class="sub">Tell us your player\'s team, park and week.</p><button type="button" class="btn red" id="ap">Add player</button></div>');
+    wireBanners(main);
+    $('#ap',main).addEventListener('click',function(){ editPlayer(null,true); });
+    if(!$('#modal').innerHTML) later(function(){ if(!me()&&!$('#modal').innerHTML) editPlayer(null,true); });
+    return;
+  }
+  tabs.classList.remove('hidden');
+  document.querySelectorAll('#tabs button').forEach(function(b){
+    b.classList.toggle('on',b.dataset.tab===ui.tab);
+    var old=$('.badge',b); if(old) old.remove();
+  });
+  var n=myOffers().filter(function(o){ return statusInfo(o,sideOf(o)).act; }).length;
+  if(n){ var ob=$('#tabs [data-tab=offers]'); var sp=document.createElement('span'); sp.className='badge'; sp.textContent=n; ob.appendChild(sp); }
+  main.innerHTML=banners();
+  wireBanners(main);
+  var labels={collection:'+ Add pin',wants:'+ Add to want list'};
+  if(labels[ui.tab]){ fab.textContent=labels[ui.tab]; fab.classList.remove('hidden'); } else fab.classList.add('hidden');
+  var box=document.createElement('div'); main.appendChild(box);
+  if(ui.tab==='collection') viewCollection(box);
+  else if(ui.tab==='wants') viewWants(box);
+  else if(ui.tab==='board') viewBoard(box);
+  else if(ui.tab==='offers') viewOffers(box);
+  else viewMe(box);
+  var fine=document.createElement('p'); fine.className='fine'; fine.textContent=DISCLAIMER; main.appendChild(fine);
+}
+function wireBanners(main){
+  var hint=$('#hint',main);
+  if(hint) $('button',hint).addEventListener('click',function(){ try{localStorage.setItem('pt-hint','1');}catch(e){} hint.remove(); });
+  var ok=$('#vbok',main); if(ok) ok.addEventListener('click',function(){ refreshVerified().then(function(v){ toast(v?'Email verified! Trading is unlocked.':'Not verified yet. Check your inbox and spam folder.'); render(); }); });
+  var re=$('#vbre',main); if(re) re.addEventListener('click',resendVerify);
+}
+$('#fab').addEventListener('click',function(){
+  if(ui.tab==='collection') editPin(null);
+  else if(ui.tab==='wants') editWant(null);
+});
+
+/* --- Welcome --- */
+function viewWelcome(box){
+  box.innerHTML='<div class="welcome"><img class="logo" src="pin-icon-192.png" alt="" onerror="this.remove()">'+
+    '<h2>Keep trading after your week</h2>'+
+    '<p class="sub">Snap photos of your pins, keep a want list, and trade with teams from every week at Cooperstown Dreams Park and Cooperstown All Star Village.</p>'+
+    '<div class="stack" style="max-width:380px;margin:16px auto 0">'+
+    '<button type="button" class="btn red block" id="su">Parent: create an account</button>'+
+    '<button type="button" class="btn ghost block" id="si">Parent sign in</button></div>'+
+    '<div class="disclose" style="text-align:left">'+esc(DISCLAIMER)+'</div>'+
+    '<p class="fine">Accounts are created by a parent or guardian. Players see team names and first names only, and every trade needs a parent\'s OK on both sides.</p></div>';
+  $('#su',box).addEventListener('click',signUp);
+  $('#si',box).addEventListener('click',signIn);
+}
+
+/* --- My Pins --- */
+function viewCollection(box){
+  box.innerHTML='<h2>My pin collection</h2><p class="sub">Snap a photo of each pin. Mark the ones you\'d trade as <b>Up for trade</b> so they show on the Trade Board.</p>'+
+    '<input type="search" id="q" placeholder="Search pins, teams, notes…" value="'+esc(ui.q)+'">'+
+    '<div class="chips"><button type="button" class="chip" data-f="all">All</button><button type="button" class="chip" data-f="fav">★ Favorites</button><button type="button" class="chip" data-f="trade">Up for trade</button></div>'+
+    '<div class="count" id="cnt"></div><div id="grid"></div>';
+  var q=$('#q',box);
+  q.addEventListener('input',function(){ ui.q=q.value; grid(); });
+  box.querySelectorAll('.chip').forEach(function(c){ c.addEventListener('click',function(){ ui.pinFilter=c.dataset.f; grid(); }); });
+  function grid(){
+    box.querySelectorAll('.chip').forEach(function(c){ c.classList.toggle('on',c.dataset.f===ui.pinFilter); });
+    var term=ui.q.toLowerCase();
+    var list=state.pins.filter(function(p){
+      if(ui.pinFilter==='fav' && !p.fav) return false;
+      if(ui.pinFilter==='trade' && !p.forTrade) return false;
+      if(!term) return true;
+      return (p.name+' '+p.team+' '+p.notes+' '+p.tags).toLowerCase().indexOf(term)>-1;
+    });
+    var ft=state.pins.filter(function(p){return p.forTrade;}).length;
+    $('#cnt',box).textContent=state.pins.length+' pin'+(state.pins.length===1?'':'s')+' · '+ft+' up for trade'+((term||ui.pinFilter!=='all')?' · showing '+list.length:'');
+    var g=$('#grid',box);
+    if(!list.length){ g.className=''; g.innerHTML='<div class="empty"><div class="big">📌</div><p>'+(state.pins.length?'No pins match.':'No pins yet.<br>Tap <b>+ Add pin</b> to start your digital pin book.')+'</p></div>'; return; }
+    g.className='grid';
+    g.innerHTML=list.map(function(p){
+      return '<div class="pcard" data-id="'+p.id+'"><div class="pimg">'+imgOr(p.photo&&photos[p.photo])+'</div>'+(p.forTrade?'<span class="ftag">For trade</span>':'')+
+        '<div class="pinfo"><b>'+esc(p.name||'Untitled pin')+'</b><span>'+esc(p.team||' ')+'</span></div>'+
+        '<button type="button" class="star'+(p.fav?'':' off')+'" aria-label="Favorite" data-star="'+p.id+'">'+(p.fav?'★':'☆')+'</button></div>';
+    }).join('');
+    g.querySelectorAll('.pcard').forEach(function(c){ c.addEventListener('click',function(){ editPin(c.dataset.id); }); });
+    g.querySelectorAll('[data-star]').forEach(function(s){ s.addEventListener('click',function(e){
+      e.stopPropagation(); var p=state.pins.find(function(x){return x.id===s.dataset.star;}); if(p){ p.fav=!p.fav; save(); grid(); }
+    }); });
+  }
+  grid();
+}
+function editPin(id){
+  var p=id?state.pins.find(function(x){return x.id===id;}):null, wp;
+  openSheet({
+    title:p?'Edit pin':'Add a pin',
+    body:photoWidgetHTML()+field('Pin / team name','name',p&&p.name,'e.g. Texas Bombers')+field('Team or state','team',p&&p.team,'Where is it from?')+
+      area('Notes','notes',p&&p.notes,'Who you traded with, what makes it special…')+field('Tags','tags',p&&p.tags,'limited edition, keeper, spinner…')+
+      '<label class="cbx"><input type="checkbox" name="fav"'+(p&&p.fav?' checked':'')+'> ★ Favorite</label>'+
+      '<label class="cbx"><input type="checkbox" name="forTrade"'+(p&&p.forTrade?' checked':'')+'> Up for trade (show it on my Trade Board post)</label>',
+    mount:function(s){ wp=mountPhoto(s,p&&p.photo); },
+    onSave:function(s){
+      var name=val(s,'name'), r=wp.value();
+      if(!name && !(r || (r===undefined && p && p.photo))){ toast('Add a name or a photo first'); return false; }
+      var item=p||{id:uid(),photo:null,added:Date.now()};
+      item.name=name||'Untitled pin'; item.team=val(s,'team'); item.notes=val(s,'notes'); item.tags=val(s,'tags');
+      item.fav=s.querySelector('[name=fav]').checked; item.forTrade=s.querySelector('[name=forTrade]').checked;
+      applyPhoto(item,'photo',r);
+      if(!p) state.pins.unshift(item);
+      save(); syncMyPost(); render(); toast(p?'Saved':'Pin added');
+    },
+    onDelete:p?function(){ dropPhoto(p.photo); state.pins=state.pins.filter(function(x){return x.id!==p.id;}); save(); syncMyPost(); }:null
+  });
+}
+
+/* --- Want list --- */
+function viewWants(box){
+  box.innerHTML='<h2>My want list</h2><p class="sub">Pins you are hunting for. They show on your Trade Board post so other teams know what you\'re after.</p><div id="wl" class="list"></div>';
+  var l=$('#wl',box);
+  if(!state.wants.length){ l.innerHTML='<div class="empty"><div class="big">🎯</div><p>Nothing here yet.<br>Spot a pin you want? Tap <b>+ Add to want list</b>.</p></div>'; return; }
+  var sorted=state.wants.slice().sort(function(a,b){ return (a.got?1:0)-(b.got?1:0); });
+  l.innerHTML=sorted.map(function(w){
+    return '<div class="item'+(w.got?' done':'')+'" data-id="'+w.id+'"><button type="button" class="chk'+(w.got?' on':'')+'" data-got="'+w.id+'" aria-label="Got it">'+(w.got?'✓':'')+'</button>'+
+      '<div class="txt"><b>'+esc(w.name||'Untitled')+'</b>'+(w.why?'<small>Why: '+esc(w.why)+'</small>':'')+(w.where?'<small>Find it: '+esc(w.where)+'</small>':'')+
+      (w.got&&!w.inColl?'<button type="button" class="btn sm ghost" data-add="'+w.id+'" style="margin-top:6px">+ Add to my pins</button>':'')+(w.got&&w.inColl?'<span class="tag">In my pins</span>':'')+'</div>'+
+      '<div class="thumb">'+imgOr(w.photo&&photos[w.photo],'🎯')+'</div></div>';
+  }).join('');
+  l.querySelectorAll('.item').forEach(function(it){ it.addEventListener('click',function(){ editWant(it.dataset.id); }); });
+  l.querySelectorAll('[data-got]').forEach(function(b){ b.addEventListener('click',function(e){
+    e.stopPropagation(); var w=state.wants.find(function(x){return x.id===b.dataset.got;}); if(w){ w.got=!w.got; save(); syncMyPost(); render(); if(w.got) toast('Got it! 🎉'); }
+  }); });
+  l.querySelectorAll('[data-add]').forEach(function(b){ b.addEventListener('click',function(e){
+    e.stopPropagation(); var w=state.wants.find(function(x){return x.id===b.dataset.add;}); if(!w) return;
+    var pid=w.photo&&photos[w.photo]?putPhoto(photos[w.photo]):null;
+    state.pins.unshift({id:uid(),name:w.name,team:'',notes:w.why?('Wanted because: '+w.why):'',tags:'',fav:false,forTrade:false,photo:pid,added:Date.now()});
+    w.inColl=true; save(); render(); toast('Added to My Pins');
+  }); });
+}
+function editWant(id){
+  var w=id?state.wants.find(function(x){return x.id===id;}):null, wp;
+  openSheet({
+    title:w?'Edit want':'Add to want list',
+    body:photoWidgetHTML()+field('Pin / team I want','name',w&&w.name,'e.g. Alaska Aces glitter pin')+field('Why I want it','why',w&&w.why,'')+field('Where I might find it','where',w&&w.where,'Team, week, Trade Board…')+
+      '<label class="cbx"><input type="checkbox" name="got"'+(w&&w.got?' checked':'')+'> Got it!</label>',
+    mount:function(s){ wp=mountPhoto(s,w&&w.photo); },
+    onSave:function(s){
+      var name=val(s,'name'), r=wp.value();
+      if(!name && !(r || (r===undefined && w && w.photo))){ toast('Add a name or a photo first'); return false; }
+      var item=w||{id:uid(),photo:null,inColl:false,added:Date.now()};
+      item.name=name||'Untitled'; item.why=val(s,'why'); item.where=val(s,'where'); item.got=s.querySelector('[name=got]').checked;
+      applyPhoto(item,'photo',r);
+      if(!w) state.wants.unshift(item);
+      save(); syncMyPost(); render(); toast(w?'Saved':'Added to want list');
+    },
+    onDelete:w?function(){ dropPhoto(w.photo); state.wants=state.wants.filter(function(x){return x.id!==w.id;}); save(); syncMyPost(); }:null
+  });
+}
+
+/* --- Trade Board --- */
+function myPostId(){ return 'post_'+session.playerId; }
+function wantNames(){ return state.wants.filter(function(w){return !w.got;}).map(function(w){return w.name;}).slice(0,20); }
+function syncMyPost(){
+  var post=Cloud.post(myPostId()); if(!post||!post.active) return;
+  var tradeable=state.pins.filter(function(p){return p.forTrade;});
+  shareSnaps(tradeable).then(function(pins){
+    post.pins=pins;
+    if(post.showWants) post.wants=wantNames();
+    if(!post.pins.length) post.active=false;
+    Cloud.savePost(post).catch(function(){});
+  });
+}
+function postCard(p,own){
+  var thumbs=p.pins.slice(0,5).map(function(pin){ return '<div class="mini">'+imgOr(pin.photo)+'</div>'; }).join('')+(p.pins.length>5?'<div class="mini more">+'+(p.pins.length-5)+'</div>':'');
+  return '<div class="post'+(own?' own':'')+'" data-post="'+esc(p.id)+'">'+(own?'<span class="pill" style="float:right">Your post</span>':'')+
+    '<div class="ptitle">📌 '+esc(p.team)+'</div><div class="pmeta">'+esc(PARKS[p.park]?PARKS[p.park].name:'')+' · Week '+esc(p.week)+' · '+esc(p.year)+' · '+ago(p.updated)+'</div>'+
+    '<div class="ptag">'+esc(p.tagline)+'</div><div class="thumbs">'+thumbs+'</div>'+
+    (p.wants&&p.wants.length?'<small>🎯 Looking for: '+esc(p.wants.join(', '))+'</small>':'')+'</div>';
+}
+function viewBoard(box){
+  var pl=me(), mine=Cloud.post(myPostId());
+  box.innerHTML='<h2>Trade Board</h2><p class="sub">Teams from every week post the pins they\'re trading. Find one you like and make an offer. A parent on each side approves before any pins are mailed.</p>'+
+    '<div id="mypost"></div>'+
+    '<h2>Teams looking to trade</h2>'+
+    '<input type="search" id="bq" placeholder="Search team, state, week or pin…" value="'+esc(ui.bq)+'">'+
+    '<div class="chips"><button type="button" class="chip" data-p="all">All parks</button><button type="button" class="chip" data-p="cdp">Dreams Park</button><button type="button" class="chip" data-p="asv">All Star Village</button></div>'+
+    '<div id="bl" class="list"></div>';
+  var mp=$('#mypost',box);
+  if(mine&&mine.active){
+    mp.innerHTML=postCard(mine,true)+'<div class="row" style="margin-top:8px"><button type="button" class="btn sm" id="upd">Edit my post</button><button type="button" class="btn sm danger" id="down">Take it down</button></div>';
+    $('#upd',mp).addEventListener('click',editPost);
+    $('#down',mp).addEventListener('click',function(){ confirmSheet('Take your post off the Trade Board? Offers already sent stay in Offers.','Take it down',function(){ mine.active=false; Cloud.savePost(mine).catch(function(){}); render(); }); });
+    $('.post',mp).addEventListener('click',function(){ openPost(mine.id); });
+  } else {
+    mp.innerHTML='<div class="card pad"><b>Pin your team to the board</b><p class="sub" style="margin:4px 0 10px">Post "'+esc(pl.team)+' ('+esc(parkWeek(pl))+') looking to trade!" so other teams can send you offers.</p><button type="button" class="btn red" id="mk">📌 Post to the Trade Board</button></div>';
+    $('#mk',mp).addEventListener('click',editPost);
+  }
+  var q=$('#bq',box);
+  q.addEventListener('input',function(){ ui.bq=q.value; list(); });
+  box.querySelectorAll('.chip').forEach(function(c){ c.addEventListener('click',function(){ ui.boardPark=c.dataset.p; list(); }); });
+  function list(){
+    box.querySelectorAll('.chip').forEach(function(c){ c.classList.toggle('on',c.dataset.p===ui.boardPark); });
+    var term=ui.bq.toLowerCase().trim();
+    var posts=Cloud.activePosts().filter(function(p){
+      if(p.familyId===session.familyId||isBlocked(p.familyId)) return false;
+      if(ui.boardPark!=='all'&&p.park!==ui.boardPark) return false;
+      if(!term) return true;
+      var hay=(p.team+' week '+p.week+' '+p.year+' '+p.tagline+' '+(p.wants||[]).join(' ')+' '+p.pins.map(function(x){return x.name+' '+x.team;}).join(' ')).toLowerCase();
+      return hay.indexOf(term)>-1;
+    }).sort(function(a,b){ return b.updated-a.updated; });
+    var l=$('#bl',box);
+    if(!posts.length){ l.innerHTML='<div class="empty"><div class="big">📋</div><p>No teams match yet.<br>Check back soon, or post your own.</p></div>'; return; }
+    l.innerHTML=posts.map(function(p){ return postCard(p,false); }).join('');
+    l.querySelectorAll('[data-post]').forEach(function(el){ el.addEventListener('click',function(){ openPost(el.dataset.post); }); });
+  }
+  list();
+}
+function goPickPins(msg){
+  openSheet({ title:'Pick your trade pins first', intro:msg,
+    body:'<button type="button" class="btn red block" id="go">Go to My Pins</button>',
+    mount:function(s){ $('#go',s).addEventListener('click',function(){ closeSheet(); ui.pinFilter='all'; setTab('collection'); }); } });
+}
+function editPost(){
+  needVerified(function(){
+    var pl=me(), existing=Cloud.post(myPostId());
+    var tradeable=state.pins.filter(function(p){return p.forTrade;});
+    if(!tradeable.length){ goPickPins('Go to My Pins, tap a pin, and check "Up for trade". Those pins are what your post shows.'); return; }
+    var wants=wantNames();
+    openSheet({ title:existing&&existing.active?'Edit your post':'Post to the Trade Board',
+      intro:'Your post shows your team, park, week and the pins below. It never shows names, addresses or phone numbers.',
+      body:'<div class="card pad"><div style="font-weight:800;color:var(--navy)">📌 '+esc(pl.team)+'</div><div class="hint">'+esc(PARKS[pl.park].name)+' · Week '+esc(pl.week)+' · '+esc(pl.year)+'</div></div>'+
+        '<label class="f">Headline</label>'+selectHTML('tag',TAGLINES,existing?existing.tagline:TAGLINES[0])+
+        '<label class="f">Pins up for trade ('+tradeable.length+')</label><div class="thumbs">'+tradeable.slice(0,MAX_POST_PINS).map(function(p){ return '<div class="mini">'+imgOr(p.photo&&photos[p.photo])+'</div>'; }).join('')+'</div>'+
+        (tradeable.length>MAX_POST_PINS?'<p class="hint">Only the first '+MAX_POST_PINS+' show on the board.</p>':'<p class="hint">To change these, mark pins "Up for trade" in My Pins.</p>')+
+        (wants.length?'<label class="cbx"><input type="checkbox" name="w"'+(!existing||existing.showWants?' checked':'')+'> Show my want list ('+esc(wants.join(', '))+')</label>':''),
+      saveLabel:'Post it',
+      onSave:function(s){
+        var tag=val(s,'tag'), w=s.querySelector('[name=w]'), showW=!!(w&&w.checked);
+        later(function(){ parentGate('A parent approves posts on the Trade Board.',function(){
+          shareSnaps(tradeable).then(function(pins){
+            var post=existing||{id:myPostId(),familyId:session.familyId,playerId:pl.id,created:Date.now()};
+            post.name=pl.name; post.team=pl.team; post.park=pl.park; post.week=pl.week; post.year=pl.year;
+            post.tagline=tag; post.showWants=showW; post.wants=showW?wants:[]; post.pins=pins; post.active=true;
+            return Cloud.savePost(post);
+          }).then(function(){ ui.tab='board'; render(); toast('Your team is on the Trade Board! 📌'); }).catch(function(){});
+        }); });
+      }
+    });
+  });
+}
+function openPost(id){
+  var p=Cloud.post(id); if(!p) return;
+  var own=p.familyId===session.familyId;
+  openSheet({ title:p.team, intro:PARKS[p.park].name+' · Week '+p.week+' · '+p.year+' · '+p.tagline,
+    body:'<label class="f">Pins up for trade</label><div class="grid">'+p.pins.map(function(pin){ return '<div class="pcard" style="cursor:default"><div class="pimg">'+imgOr(pin.photo)+'</div><div class="pinfo"><b>'+esc(pin.name)+'</b><span>'+esc(pin.team||' ')+'</span></div></div>'; }).join('')+'</div>'+
+      (p.wants&&p.wants.length?'<label class="f">Looking for</label><p style="margin:0">'+esc(p.wants.join(', '))+'</p>':'')+
+      (own?'':'<div class="stack" style="margin-top:16px"><button type="button" class="btn red block" id="offer">🤝 Make an offer</button>'+
+        '<div class="row"><button type="button" class="btn sm ghost" id="rep" style="flex:1">🚩 Report</button><button type="button" class="btn sm danger" id="blk" style="flex:1">Block this team</button></div></div>'),
+    mount:function(s){
+      if(own) return;
+      $('#offer',s).addEventListener('click',function(){ closeSheet(); makeOffer(p); });
+      $('#rep',s).addEventListener('click',function(){ reportSheet({type:'post',id:p.id,familyId:p.familyId}); });
+      $('#blk',s).addEventListener('click',function(){ confirmSheet('Block '+p.team+'? You won\'t see their posts or offers. A parent can undo this in Parent settings.','Block',function(){ closeSheet(); blockTeam(p.familyId,p.team); }); });
+    }
+  });
+}
+function pickGrid(items,prefix){
+  return '<div class="grid pick">'+items.map(function(it,i){ return '<div class="pcard" data-k="'+prefix+i+'"><div class="pimg">'+imgOr(it.photo)+'</div><span class="tick">✓</span><div class="pinfo"><b>'+esc(it.name)+'</b><span>'+esc(it.team||' ')+'</span></div></div>'; }).join('')+'</div>';
+}
+function makeOffer(post){
+  needVerified(function(){
+    var pl=me();
+    var tradeable=state.pins.filter(function(p){return p.forTrade;});
+    if(!tradeable.length){ goPickPins('Mark at least one pin "Up for trade" in My Pins. Those are the pins you can offer.'); return; }
+    var dup=Cloud.offersFor(pl.id).find(function(o){ return o.postId===post.id&&o.from.playerId===pl.id&&o.status==='offered'; });
+    if(dup){ toast('You already have an offer waiting with this team'); return; }
+    shareSnaps(tradeable).then(function(mine){
+      openSheet({ title:'Offer to '+post.team,
+        body:'<label class="f">1. Pins you want from them</label>'+pickGrid(post.pins,'t')+
+          '<label class="f">2. Pins you will give</label>'+pickGrid(mine,'m')+
+          '<label class="f">3. Message</label>'+selectHTML('note',NOTES.slice(0,3),NOTES[0])+
+          '<p class="hint">Messages are picked from a list to keep everyone safe.</p>',
+        saveLabel:'Send offer',
+        mount:function(s){ s.querySelectorAll('.pick .pcard').forEach(function(c){ c.addEventListener('click',function(){ c.classList.toggle('sel'); }); }); },
+        onSave:function(s,btn){
+          var get=[],give=[];
+          s.querySelectorAll('.pick .pcard.sel').forEach(function(c){ var k=c.dataset.k, i=Number(k.slice(1)); if(k[0]==='t') get.push(post.pins[i]); else give.push(mine[i]); });
+          if(!get.length){ toast('Pick at least one of their pins'); return false; }
+          if(!give.length){ toast('Pick at least one of your pins'); return false; }
+          var o={id:uid(),postId:post.id,parties:[session.familyId,post.familyId],
+            from:{familyId:session.familyId,playerId:pl.id,name:pl.name,team:pl.team,park:pl.park,week:pl.week,year:pl.year},
+            to:{familyId:post.familyId,playerId:post.playerId,name:post.name||'',team:post.team,park:post.park,week:post.week,year:post.year},
+            give:give,get:get,status:'offered',approvals:{},shipped:{},received:{},
+            notes:[{by:'from',text:val(s,'note'),at:Date.now()}],created:Date.now(),updated:Date.now()};
+          busy(btn,true);
+          Cloud.createOffer(o).then(function(){ closeSheet(); ui.tab='offers'; render(); toast('Offer sent! 🤝'); }).catch(function(){ busy(btn,false); });
+          return false;
+        }
+      });
+    });
+  });
+}
+
+/* --- Offers --- */
+function sideOf(o){ return o.from.playerId===session.playerId?'from':'to'; }
+function otherSide(side){ return side==='from'?'to':'from'; }
+function mySwap(o,side){ return side==='from'?{gives:o.give,gets:o.get}:{gives:o.get,gets:o.give}; }
+var STEP_NAMES=['Offer','Accepted','Parents OK','Mailed','Received'];
+function stepIndex(o){
+  if(o.status==='offered') return 0;
+  if(o.status==='accepted') return 1;
+  if(o.status==='approved'){ if(o.shipped.from&&o.shipped.to) return 4; return 3; }
+  if(o.status==='complete') return 5;
+  return -1;
+}
+function statusInfo(o,side){
+  var them=o[otherSide(side)], other=otherSide(side);
+  switch(o.status){
+    case 'offered': return side==='to'?{label:'New offer',cls:'red',act:true,text:'Accept or decline this offer.'}:{label:'Waiting',cls:'',text:'Waiting for '+them.team+' to answer.'};
+    case 'accepted':
+      if(!o.approvals[side]) return {label:'Parent OK needed',cls:'red',act:true,text:'A parent needs to approve this trade.'};
+      return {label:'Waiting',cls:'',text:'Waiting for the other parent to approve.'};
+    case 'approved':
+      if(!o.shipped[side]) return {label:'Mail your pins',cls:'red',act:true,text:'Both parents approved! Mail your pins, then tap "We mailed our pins".'};
+      if(o.shipped[other]&&!o.received[side]) return {label:'Check the mail',cls:'red',act:true,text:'Their pins are on the way. Tap "We got the pins!" when they arrive.'};
+      if(o.received[side]) return {label:'Received',cls:'good',text:'You got your pins. Waiting for them to get yours.'};
+      return {label:'Mailed',cls:'',text:'Your pins are mailed. Waiting for theirs.'};
+    case 'complete': return {label:'Complete',cls:'good',text:'Trade complete! 🎉'};
+    case 'declined': return {label:'Declined',cls:'gray',text:'This offer was declined.'};
+    case 'cancelled': return {label:'Cancelled',cls:'gray',text:'This trade was cancelled.'};
+  }
+  return {label:o.status,cls:'gray',text:''};
+}
+function thumbs(list){ return '<div class="thumbs">'+list.map(function(p){ return '<div class="mini">'+imgOr(p.photo)+'</div>'; }).join('')+'</div>'; }
+function viewOffers(box){
+  var list=myOffers();
+  box.innerHTML='<h2>Offers</h2><p class="sub">Every trade goes: offer → accepted → both parents OK → both mail → both receive.</p><div id="ol" class="list"></div>';
+  var l=$('#ol',box);
+  if(!list.length){ l.innerHTML='<div class="empty"><div class="big">🤝</div><p>No offers yet.<br>Find a team on the <b>Trade Board</b> and make one.</p></div>'; return; }
+  list.sort(function(a,b){ var A=statusInfo(a,sideOf(a)).act?1:0, B=statusInfo(b,sideOf(b)).act?1:0; return (B-A)||(b.updated-a.updated); });
+  l.innerHTML=list.map(function(o){
+    var side=sideOf(o), them=o[otherSide(side)], si=statusInfo(o,side), sw=mySwap(o,side);
+    return '<div class="trade'+(si.act?' act':'')+'" data-o="'+esc(o.id)+'"><div class="top"><span><b style="color:var(--ink)">'+(side==='from'?'To ':'From ')+esc(them.team)+'</b><br>'+esc(parkWeek(them))+'</span><span class="pill '+si.cls+'">'+esc(si.label)+'</span></div>'+
+      '<div class="swapline">'+thumbs(sw.gives)+'<i>⇄</i>'+thumbs(sw.gets)+'</div><small>'+esc(si.text)+'</small></div>';
+  }).join('');
+  l.querySelectorAll('[data-o]').forEach(function(el){ el.addEventListener('click',function(){ openOffer(el.dataset.o); }); });
+}
+function pinList(list){ return '<div class="grid">'+list.map(function(pin){ return '<div class="pcard" style="cursor:default"><div class="pimg">'+imgOr(pin.photo)+'</div><div class="pinfo"><b>'+esc(pin.name)+'</b><span>'+esc(pin.team||' ')+'</span></div></div>'; }).join('')+'</div>'; }
+function openOffer(id){
+  var o=Cloud.offer(id); if(!o) return;
+  var side=sideOf(o), other=otherSide(side), them=o[other], si=statusInfo(o,side), sw=mySwap(o,side), idx=stepIndex(o);
+  var live=['offered','accepted','approved'].indexOf(o.status)>-1;
+  var steps=idx<0?'':'<div class="steps">'+STEP_NAMES.map(function(n,i){ return '<div class="'+(i<idx?'done':(i===idx?'now':''))+'">'+n+'</div>'; }).join('')+'</div>';
+  var A=[];
+  if(o.status==='offered'&&side==='to'){ A.push('<button type="button" class="btn good" data-a="accept">✓ Accept</button>'); A.push('<button type="button" class="btn danger" data-a="decline">Decline</button>'); }
+  if(o.status==='offered'&&side==='from') A.push('<button type="button" class="btn danger" data-a="cancel">Cancel my offer</button>');
+  if(o.status==='accepted'&&!o.approvals[side]) A.push('<button type="button" class="btn red" data-a="approve">👪 Parent: approve this trade</button>');
+  if(o.status==='approved'){
+    A.push('<button type="button" class="btn ghost" data-a="addr">👪 Parent: see where to mail</button>');
+    if(!o.shipped[side]) A.push('<button type="button" class="btn red" data-a="ship">📬 We mailed our pins</button>');
+    if(o.shipped[other]&&!o.received[side]) A.push('<button type="button" class="btn good" data-a="recv">🎉 We got the pins!</button>');
+  }
+  if((o.status==='accepted'||o.status==='approved')&&!o.shipped.from&&!o.shipped.to) A.push('<button type="button" class="btn sm danger" data-a="pcancel">👪 Parent: cancel trade</button>');
+  var msgs='<div class="msgs">'+(o.notes||[]).map(function(n){ return '<div class="msg'+(n.by===side?' me':'')+'">'+esc(n.text)+'</div>'; }).join('')+'</div>';
+  openSheet({ title:(side==='from'?'Your offer to ':'Offer from ')+them.team,
+    intro:(them.name?them.name+' · ':'')+PARKS[them.park].name+' · Week '+them.week+' · '+them.year,
+    body:steps+'<p style="margin:6px 0 0"><span class="pill '+si.cls+'">'+esc(si.label)+'</span> '+esc(si.text)+'</p>'+
+      '<label class="f">You give</label>'+pinList(sw.gives)+'<label class="f">You get</label>'+pinList(sw.gets)+
+      '<label class="f">Messages</label>'+msgs+
+      (live?'<div class="row"><div style="flex:1;min-width:160px">'+selectHTML('note',NOTES,NOTES[1])+'</div><button type="button" class="btn sm" data-a="note">Send</button></div>':'')+
+      (A.length?'<div class="stack" style="margin-top:14px">'+A.join('')+'</div>':'')+
+      '<div class="row" style="margin-top:14px"><button type="button" class="btn sm ghost" data-a="report" style="flex:1">🚩 Report</button><button type="button" class="btn sm ghost" data-a="block" style="flex:1">Block this team</button></div>',
+    mount:function(s){
+      s.querySelectorAll('[data-a]').forEach(function(b){ b.addEventListener('click',function(){ offerAction(o,side,b.dataset.a,s,b); }); });
+    }
+  });
+}
+function act(id,fn,msg,after){
+  return Cloud.updateOffer(id,fn).then(function(o){
+    if(after) after(o);
+    render(); closeSheet(); openOffer(id); if(msg) toast(typeof msg==='function'?msg(o):msg);
+  }).catch(function(e){ console.warn(e); toast(e&&e.message==='stale'?'This offer changed. Take another look.':'Could not update. Check your internet connection.'); render(); closeSheet(); openOffer(id); });
+}
+function offerAction(o,side,a,s,btn){
+  var other=otherSide(side), them=o[other], now=Date.now();
+  var note=function(x,t){ x.notes.push({by:side,text:t,at:now}); };
+  if(a==='accept'){ busy(btn,true); act(o.id,function(x){ if(x.status!=='offered') return false; x.status='accepted'; note(x,'Deal!'); },'Accepted! Now a parent on each side approves.'); }
+  else if(a==='decline'){ confirmSheet('Decline this offer?','Decline',function(){ act(o.id,function(x){ if(x.status!=='offered') return false; x.status='declined'; note(x,'No thanks, maybe next time'); }); }); }
+  else if(a==='cancel'){ confirmSheet('Cancel your offer?','Cancel offer',function(){ act(o.id,function(x){ if(x.status!=='offered') return false; x.status='cancelled'; }); }); }
+  else if(a==='note'){ var t=val(s,'note'); busy(btn,true); act(o.id,function(x){ note(x,t); }); }
+  else if(a==='approve'){
+    parentGate('Parents approve every trade.',function(){
+      var go=function(){
+        Cloud.shareAddress(o.id).then(function(){
+          return act(o.id,function(x){ if(x.status!=='accepted') return false; x.approvals[side]=true; if(x.approvals.from&&x.approvals.to) x.status='approved'; },
+            function(x){ return x.status==='approved'?'Both parents approved! Time to mail the pins.':'Approved. Waiting for the other parent.'; });
+        }).catch(function(e){ console.warn(e); toast('Could not approve. Check your internet connection.'); });
+      };
+      if(!Cloud.myAddress) addressSheet(go); else go();
+    });
+  }
+  else if(a==='addr'){
+    parentGate('Mailing addresses are for parents only.',function(){
+      Cloud.getAddress(o.id,them.familyId).then(function(addr){
+        openSheet({ title:'Mail your pins to', intro:'Shown only to the two approving parents. Please don\'t share it.',
+          body:'<div class="addr">'+(addr?esc(fmtAddr(addr)):'Not available yet.')+'</div>'+
+            '<p class="hint">Tip: use a padded envelope, wrap pins in tissue, and add tracking. Write "'+esc(o[side].team)+' → '+esc(them.team)+'" on a note inside.</p>' });
+      }).catch(function(e){ console.warn(e); toast('Could not load the address. Check your internet connection.'); });
+    });
+  }
+  else if(a==='ship'){ parentGate('A parent confirms the pins were mailed.',function(){ act(o.id,function(x){ if(x.status!=='approved') return false; x.shipped[side]=true; note(x,'Pins are in the mail!'); },'Marked as mailed 📬'); }); }
+  else if(a==='recv'){
+    busy(btn,true);
+    act(o.id,function(x){ if(x.status!=='approved'||x.received[side]) return false; x.received[side]=true; note(x,'Got your pins, thanks!'); if(x.received.from&&x.received.to) x.status='complete'; },
+      'Pins added to My Pins 🎉', function(x){ applyTrade(x,side); });
+  }
+  else if(a==='pcancel'){ parentGate('Only a parent can cancel an approved trade.',function(){ act(o.id,function(x){ if(x.shipped.from||x.shipped.to) return false; x.status='cancelled'; note(x,'Trade cancelled by a parent'); }); }); }
+  else if(a==='report'){ reportSheet({type:'offer',id:o.id,familyId:them.familyId}); }
+  else if(a==='block'){ confirmSheet('Block '+them.team+'? This hides their posts and offers. A parent can undo this in Parent settings.','Block',function(){ closeSheet(); blockTeam(them.familyId,them.team); }); }
+}
+function applyTrade(o,side){
+  var sw=mySwap(o,side), them=o[otherSide(side)];
+  sw.gives.forEach(function(g){ var p=state.pins.find(function(x){return x.id===g.srcId;}); if(p){ dropPhoto(p.photo); state.pins=state.pins.filter(function(x){return x!==p;}); } });
+  sw.gets.forEach(function(g){
+    state.pins.unshift({id:uid(),name:g.name,team:g.team||them.team,notes:'Traded by mail with '+teamLine(them),tags:'trade board',fav:false,forTrade:false,photo:g.photo?putPhoto(g.photo):null,added:Date.now()});
+    state.wants.forEach(function(w){ if(!w.got&&w.name&&w.name.toLowerCase()===String(g.name).toLowerCase()){ w.got=true; w.inColl=true; } });
+  });
+  state.trades.unshift({id:uid(),date:today(),gave:sw.gives.map(function(x){return x.name;}).join(', '),got:sw.gets.map(function(x){return x.name;}).join(', '),
+    with:teamLine(them),notes:'Remote trade through the Trade Board',teamPin:false,photo:null,added:Date.now(),remote:true});
+  save(true); syncMyPost();
+}
+
+/* --- Me --- */
+function summaryText(){
+  var p=me()||{}, w=state.wrap, teamTraded=state.trades.filter(function(t){return t.teamPin;}).length;
+  var remote=state.trades.filter(function(t){return t.remote;}).length;
+  var L=['🏆 My Cooperstown pin trading wrap-up'];
+  var who=[p.name&&('Player: '+p.name),p.team&&('Team: '+p.team),p.week&&(parkWeek(p))].filter(Boolean).join(' • ');
+  if(who) L.push(who);
+  L.push('Pins collected: '+state.pins.length+' • Team pins traded away: '+teamTraded+' • Trades logged: '+state.trades.length+(remote?' ('+remote+' by mail)':''));
+  if(w.favTrade) L.push('Favorite trade: '+w.favTrade);
+  if(w.hardest) L.push('Hardest pin to get: '+w.hardest);
+  if(w.stillHunting) L.push('Still hunting: '+w.stillHunting);
+  if(w.story) L.push('Best pin story: '+w.story);
+  L.push('(Made with Pin Trader from The Road to Cooperstown)');
+  return L.join('\n');
+}
+function viewMe(box){
+  var p=me(), pr=state.profile, w=state.wrap, teamTraded=state.trades.filter(function(t){return t.teamPin;}).length;
+  box.innerHTML='<h2>My player card</h2><div class="card pad"><div style="font-size:20px;font-weight:800;color:var(--navy)">'+esc(p.name)+'</div>'+
+    '<div>'+esc(p.team)+'</div><div class="hint">'+esc(PARKS[p.park].name)+' · Week '+esc(p.week)+' · '+esc(p.year)+'</div>'+
+    '<div class="row" style="margin-top:10px"><button type="button" class="btn sm ghost" id="ep">Edit (parent)</button></div>'+
+    field('Number of our pins we brought','brought',pr.brought,'','number')+'</div>'+
+    '<h2>Our team pin</h2><p class="sub">Add a photo or describe your team\'s pin.</p><div class="card">'+
+    '<label class="f">Photo</label>'+photoWidgetHTML()+area('Describe it','teamPinDesc',pr.teamPinDesc,'Colors, shape, anything that makes it yours')+'</div>'+
+    '<h2>Wrap-up</h2><div class="stats">'+
+    '<div class="stat"><b>'+state.pins.length+'</b><span>Pins collected</span></div><div class="stat"><b>'+teamTraded+'</b><span>Team pins traded away</span></div>'+
+    '<div class="stat"><b>'+state.trades.length+'</b><span>Trades logged</span></div><div class="stat"><b>'+state.trades.filter(function(t){return t.remote;}).length+'</b><span>Trades by mail</span></div></div>'+
+    '<div class="card" style="margin-top:12px">'+area('My favorite trade','favTrade',w.favTrade,'')+area('Hardest pin to get','hardest',w.hardest,'')+area('The one pin I am still hunting','stillHunting',w.stillHunting,'')+area('Best pin story','story',w.story,'')+'</div>'+
+    '<div class="row" style="margin-top:12px"><button type="button" class="btn red" id="copy">📋 Copy my summary</button><button type="button" class="btn ghost" id="tlog">📒 Trade log</button></div>'+
+    '<h2>Parent</h2><div class="row"><button type="button" class="btn ghost" id="ps">👪 Parent settings</button><button type="button" class="btn ghost" id="so">Sign out</button></div>'+
+    '<h2>Backup</h2><p class="sub">Pins and photos are saved on this phone. Save a backup now and then, especially before changing phones. You can also bring in pins from Pin Trader v1.</p>'+
+    '<div class="row"><button type="button" class="btn ghost" id="exp">⬇️ Save backup</button><label class="btn ghost">⬆️ Restore backup<input type="file" accept="application/json,.json" hidden id="imp"></label><button type="button" class="btn ghost" id="v1">Bring in v1 pins</button></div>';
+
+  $('#ep',box).addEventListener('click',function(){ parentGate('Changing player info is a parent step.',function(){ editPlayer(p.id); }); });
+  var br=box.querySelector('[name=brought]'); br.addEventListener('input',function(){ state.profile.brought=br.value; save(); });
+  var td=box.querySelector('[name=teamPinDesc]'); td.addEventListener('input',function(){ state.profile.teamPinDesc=td.value; save(); });
+  ['favTrade','hardest','stillHunting','story'].forEach(function(k){ var el=box.querySelector('[name='+k+']'); el.addEventListener('input',function(){ state.wrap[k]=el.value; save(); }); });
+  mountPhoto(box,pr.teamPinPhoto,function(r){ applyPhoto(state.profile,'teamPinPhoto',r); save(); });
+  $('#copy',box).addEventListener('click',function(){
+    var txt=summaryText();
+    function fallback(){ var ta=document.createElement('textarea'); ta.value=txt; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); toast('Summary copied'); }catch(e){ toast('Could not copy'); } ta.remove(); }
+    if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function(){ toast('Summary copied'); }).catch(fallback); else fallback();
+  });
+  $('#tlog',box).addEventListener('click',tradeLog);
+  $('#ps',box).addEventListener('click',function(){ parentGate('Parent settings are for grown-ups.',parentSettings); });
+  $('#so',box).addEventListener('click',function(){ confirmSheet('Sign out of '+(Cloud.user?Cloud.user.email:'this account')+'? Pins stay saved on this phone.','Sign out',doSignOut); });
+  $('#exp',box).addEventListener('click',function(){
+    var used={}; [state.profile.teamPinPhoto].concat(state.pins.map(function(x){return x.photo;}),state.wants.map(function(x){return x.photo;}),state.trades.map(function(x){return x.photo;})).forEach(function(id){ if(id&&photos[id]) used[id]=photos[id]; });
+    var data=JSON.stringify({app:'pin-tracker',version:2,exported:new Date().toISOString(),player:p,state:state,photos:used});
+    var blob=new Blob([data],{type:'application/json'}), a=document.createElement('a');
+    a.href=URL.createObjectURL(blob); a.download='pin-trader-'+p.name.toLowerCase()+'-'+today()+'.json'; document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },1500); toast('Backup saved');
+  });
+  $('#imp',box).addEventListener('change',function(e){
+    var fl=e.target.files&&e.target.files[0]; e.target.value=''; if(!fl) return;
+    var r=new FileReader();
+    r.onload=function(){
+      var d; try{ d=JSON.parse(r.result); }catch(err){ toast('That is not a backup file'); return; }
+      if(!d||d.app!=='pin-tracker'||!d.state||!Array.isArray(d.state.pins)){ toast('That is not a Pin Trader backup'); return; }
+      confirmSheet('Replace '+p.name+'\'s pins on this phone with the backup ('+d.state.pins.length+' pins)?','Restore',function(){ restore(d); });
+    };
+    r.readAsText(fl);
+  });
+  $('#v1',box).addEventListener('click',importV1);
+}
+function tradeLog(){
+  var L=state.trades.slice().sort(function(a,b){ return (b.date||'').localeCompare(a.date||'')||(b.added-a.added); });
+  openSheet({ title:'Trade log', intro:'Every trade, in person and by mail. Trades by mail are added automatically.',
+    body:'<div class="list">'+(L.length?L.map(function(t){ return '<div class="trade" data-t="'+t.id+'"><div class="top"><span>'+esc(fmtDate(t.date))+'</span><span>'+(t.remote?'<span class="pill good">By mail</span>':'')+(t.teamPin?'<span class="tag team">Our team pin</span>':'')+'</span></div><div class="swap">'+esc(t.gave||'?')+'<i>→</i>'+esc(t.got||'?')+'</div>'+(t.with?'<small>With: '+esc(t.with)+'</small>':'')+'</div>'; }).join(''):'<div class="empty"><p>No trades yet.</p></div>')+'</div>'+
+      '<button type="button" class="btn red block" id="lt" style="margin-top:12px">+ Log an in-person trade</button>',
+    mount:function(s){
+      $('#lt',s).addEventListener('click',function(){ closeSheet(); editTrade(null); });
+      s.querySelectorAll('[data-t]').forEach(function(el){ el.addEventListener('click',function(){ closeSheet(); editTrade(el.dataset.t); }); });
+    }
+  });
+}
+function editTrade(id){
+  var t=id?state.trades.find(function(x){return x.id===id;}):null, wp;
+  openSheet({
+    title:t?'Edit trade':'Log an in-person trade',
+    body:field('Date','date',(t&&t.date)||today(),'','date')+field('Pin I gave','gave',t&&t.gave,'')+field('Pin I got','got',t&&t.got,'')+field('Traded with (team)','with',t&&t.with,'')+area('Notes','notes',t&&t.notes,'')+
+      '<label class="cbx"><input type="checkbox" name="teamPin"'+(t&&t.teamPin?' checked':'')+'> I gave one of OUR team pins</label>'+
+      '<label class="f">Photo of the pin I got (optional)</label>'+photoWidgetHTML()+(t?'':'<label class="cbx"><input type="checkbox" name="addColl" checked> Add the pin I got to My Pins</label>'),
+    mount:function(s){ wp=mountPhoto(s,t&&t.photo); },
+    onSave:function(s){
+      var gave=val(s,'gave'), got=val(s,'got');
+      if(!gave && !got){ toast('Fill in at least one pin'); return false; }
+      var item=t||{id:uid(),photo:null,added:Date.now()};
+      var r=wp.value(); applyPhoto(item,'photo',r);
+      item.date=val(s,'date')||today(); item.gave=gave; item.got=got; item.with=val(s,'with'); item.notes=val(s,'notes'); item.teamPin=s.querySelector('[name=teamPin]').checked;
+      if(!t){
+        state.trades.unshift(item);
+        var addC=s.querySelector('[name=addColl]');
+        if(addC&&addC.checked&&(got||r)) state.pins.unshift({id:uid(),name:got||'Traded pin',team:item.with||'',notes:'Traded on '+fmtDate(item.date)+(gave?' for my '+gave:''),tags:'',fav:false,forTrade:false,photo:r?putPhoto(r):null,added:Date.now()});
+      }
+      save(); render(); toast(t?'Saved':'Trade logged');
+    },
+    onDelete:t?function(){ dropPhoto(t.photo); state.trades=state.trades.filter(function(x){return x.id!==t.id;}); save(); }:null
+  });
+}
+function restore(d){
+  var s=blankPlayerState(), pr=d.state.profile||{};
+  s.profile=Object.assign(s.profile,{brought:pr.brought||'',teamPinDesc:pr.teamPinDesc||'',teamPinPhoto:pr.teamPinPhoto||null});
+  s.pins=d.state.pins||[]; s.wants=d.state.wants||[]; s.trades=d.state.trades||[]; s.wrap=Object.assign(s.wrap,d.state.wrap||{});
+  var ph=d.photos||{};
+  Object.keys(ph).forEach(function(k){ photos[k]=ph[k]; if(idb) idbPut('photos',k,ph[k]).catch(function(){}); });
+  Device.cache[session.playerId]=s; state=s; save(true); syncMyPost(); render(); toast('Backup restored');
+}
+function importV1(){
+  try{
+    var r=indexedDB.open('pin-tracker'), fresh=false;
+    r.onupgradeneeded=function(){ fresh=true; };
+    r.onsuccess=function(){
+      var d=r.result;
+      if(fresh||!d.objectStoreNames.contains('kv')){ d.close(); try{ indexedDB.deleteDatabase('pin-tracker'); }catch(e){} toast('No v1 pins found on this device'); return; }
+      var out={state:null,photos:{}};
+      var tx=d.transaction(['kv','photos']);
+      tx.objectStore('kv').get('state').onsuccess=function(e){ out.state=e.target.result; };
+      tx.objectStore('photos').openCursor().onsuccess=function(e){ var c=e.target.result; if(c){ out.photos[c.key]=c.value; c.continue(); } };
+      tx.oncomplete=function(){ d.close();
+        if(!out.state||!out.state.pins||!out.state.pins.length){ toast('No v1 pins found on this device'); return; }
+        confirmSheet('Bring '+out.state.pins.length+' pins from Pin Trader v1 into '+me().name+'\'s collection? This replaces what is here now.','Bring them in',function(){ restore({state:out.state,photos:out.photos}); });
+      };
+    };
+    r.onerror=function(){ toast('No v1 pins found on this device'); };
+  }catch(e){ toast('No v1 pins found on this device'); }
+}
+
+/* ---------- boot ---------- */
+function boot(){
+  render();
+  var dev=openDB().then(function(d){ idb=d; return Promise.all([idbAll('device'),idbAll('photos')]); }).then(function(r){
+    var dv=r[0]||{}; Object.keys(dv).forEach(function(k){ if(k.indexOf('player:')===0) Device.cache[k.slice(7)]=dv[k]; });
+    photos=r[1]||{};
+    try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){}
+  }).catch(function(){ storageOK=false; });
+  dev.then(function(){ return Cloud.init(); }).catch(function(e){ console.warn(e); Cloud.status='error'; render(); });
+  try{ if('serviceWorker' in navigator && location.protocol==='https:' && /pin-trader\.html$/.test(location.pathname)) (function(){
+    var had=!!navigator.serviceWorker.controller, reloaded=false;
+    navigator.serviceWorker.addEventListener('controllerchange',function(){ if(!had||reloaded) return; reloaded=true; save(true); setTimeout(function(){ location.reload(); },150); });
+    navigator.serviceWorker.register('sw.js').then(function(r){ try{ r.update(); }catch(e){} }).catch(function(){});
+  })(); }catch(e){}
+}
+boot();
+})();
+</script>
+</body>
+</html>
