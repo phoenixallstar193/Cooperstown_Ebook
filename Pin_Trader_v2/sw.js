@@ -1,7 +1,7 @@
 /* Pin Trader offline cache. Network-first for the app's own files: always fetch the newest copy
    when online, fall back to the saved copy only when offline. The Firebase SDK files are versioned,
    so they are cached once and reused (cache-first). User data lives in IndexedDB, not here. */
-const CACHE = 'pin-trader-v5';
+const CACHE = 'pin-trader-v6';
 const SHELL = ['./pin-trader.html', './manifest.webmanifest', './pin-icon-192.png', './pin-icon-512.png'];
 const SDK = 'https://www.gstatic.com/firebasejs/';
 self.addEventListener('install', e => {

@@ -278,6 +278,7 @@ var Cloud={
     if(!u){ Cloud.status='out'; session={familyId:null,playerId:null}; state=blankPlayerState(); render(); return; }
     Cloud.status='in'; session.familyId=u.uid;
     try{ session.playerId=localStorage.getItem('pt2-player-'+u.uid)||null; }catch(e){ session.playerId=null; }
+    state=session.playerId?loadPlayerState(session.playerId):blankPlayerState();
     var err=function(e){ console.warn('listener',e); };
     Cloud.unsubs.push(FB.onSnapshot(FB.doc(db,'families',u.uid),function(s){
       Cloud.famLoaded=true;
@@ -366,7 +367,8 @@ var saveTimer=null;
 function save(now){
   clearTimeout(saveTimer);
   var pid=session.playerId, snap=state;
-  var go=function(){ if(!idb||!pid) return; idbPut('device','player:'+pid,snap).catch(function(){ storageOK=false; }); };
+  // Only ever write a player's own loaded data back to that player (never a blank stand-in).
+  var go=function(){ if(!idb||!pid||Device.cache[pid]!==snap) return; idbPut('device','player:'+pid,snap).catch(function(){ storageOK=false; }); };
   if(now) go(); else saveTimer=setTimeout(go,300);
 }
 document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden') save(true); });
