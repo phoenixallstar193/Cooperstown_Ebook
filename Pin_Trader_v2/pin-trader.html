@@ -53,6 +53,7 @@ h2::after{content:"";flex:1;height:2px;background:var(--red);opacity:.6}
 .stack{display:flex;flex-direction:column;gap:10px}
 input[type=text],input[type=search],input[type=date],input[type=number],input[type=email],input[type=password],input[type=tel],textarea,select{width:100%;font-size:16px;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;min-height:44px}
 textarea{min-height:76px;resize:vertical}
+input.pinmask{-webkit-text-security:disc;text-security:disc;letter-spacing:.2em}
 input.err,textarea.err{border-color:var(--red);background:#fff5f6}
 input:focus,textarea:focus,select:focus{outline:2px solid var(--gold);border-color:var(--gold)}
 label.f{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--navy);margin:12px 0 5px}
@@ -263,7 +264,9 @@ var Cloud={
     return Promise.all([import(SDK+'firebase-app.js'),import(SDK+'firebase-auth.js'),import(SDK+'firebase-firestore.js')]).then(function(m){
       FB=Object.assign({},m[0],m[1],m[2]);
       var app=FB.initializeApp(firebaseConfig);
-      auth=FB.getAuth(app);
+      // Keep parents signed in across refreshes and app restarts (IndexedDB first, then localStorage).
+      try{ auth=FB.initializeAuth(app,{persistence:[FB.indexedDBLocalPersistence,FB.browserLocalPersistence]}); }
+      catch(e){ auth=FB.getAuth(app); }
       try{ db=FB.initializeFirestore(app,{localCache:FB.persistentLocalCache({tabManager:FB.persistentMultipleTabManager()})}); }
       catch(e){ db=FB.getFirestore(app); }
       if(EMU){ FB.connectAuthEmulator(auth,'http://127.0.0.1:9099',{disableWarnings:true}); FB.connectFirestoreEmulator(db,'127.0.0.1',8080); }
@@ -347,9 +350,10 @@ function refreshVerified(){ if(!Cloud.user) return Promise.resolve(false); retur
 function resendVerify(){ FB.sendEmailVerification(Cloud.user).then(function(){ toast('Email sent'); }).catch(function(e){ toast(authMsg(e)); }); }
 function authMsg(e){
   var c=(e&&e.code)||'';
-  return ({'auth/email-already-in-use':'That email already has an account. Sign in instead.','auth/invalid-credential':'Email or password is not right.','auth/wrong-password':'Email or password is not right.','auth/user-not-found':'Email or password is not right.',
+  var msg=({'auth/email-already-in-use':'That email already has an account. Sign in instead.','auth/invalid-credential':'Email or password is not right. Tap "Forgot your password?" to reset it.','auth/wrong-password':'Email or password is not right.','auth/user-not-found':'Email or password is not right.',
     'auth/weak-password':'Use a password with at least 8 characters.','auth/invalid-email':'Enter a valid email.','auth/network-request-failed':'No internet connection. Try again.',
     'auth/too-many-requests':'Too many tries. Wait a few minutes and try again.','auth/requires-recent-login':'For safety, sign out and sign back in, then try again.'})[c]||'Something went wrong. Try again.';
+  return msg+(c?' ('+c.replace('auth/','')+')':'');
 }
 function hashPin(pin){
   var data=new TextEncoder().encode('pintrader:'+(Cloud.user?Cloud.user.uid:'')+':'+pin);
@@ -520,13 +524,14 @@ function bad(s,name,msg){
   setTimeout(function(){ try{ el.focus(); }catch(e){} },250);
   return false;
 }
-var PIN_ATTR=' inputmode="numeric" maxlength="8" autocomplete="off"';
+// PINs are masked text boxes, not password boxes, so the iPhone never saves a PIN as the account password.
+var PIN_ATTR=' inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" autocorrect="off" class="pinmask" data-lpignore="true"';
 
 /* ---------- parent gate (Apple/Google kids' rules) ---------- */
 function parentGate(why, ok){
   var f=myFamily(); if(!f) return;
   openSheet({ title:'Grown-up check', intro:why+' Enter the parent PIN to continue.',
-    body:field('Parent PIN','pin','','4 to 8 digits','password',PIN_ATTR)+'<p class="hint">Forgot it? Sign out, sign back in with your password, and set a new PIN in Parent settings.</p>',
+    body:field('Parent PIN','pin','','4 to 8 digits','text',PIN_ATTR)+'<p class="hint">Forgot it? Sign out, sign back in with your password, and set a new PIN in Parent settings.</p>',
     saveLabel:'Continue',
     mount:function(s){ var i=$('[name=pin]',s); setTimeout(function(){ try{i.focus();}catch(e){} },50); },
     onSave:function(s){
@@ -548,16 +553,19 @@ function checkConsent(s){
   if(!s.querySelector('[name=consent]').checked){ toast('Parent consent is required'); return false; }
   return true;
 }
+function showPwHTML(){ return '<label class="cbx" style="margin-top:8px;font-size:14px"><input type="checkbox" data-showpw> Show password</label>'; }
+function wireShowPw(s){ var c=s.querySelector('[data-showpw]'); if(c) c.addEventListener('change',function(){ var p=s.querySelector('[name=pw]'); if(p) p.type=c.checked?'text':'password'; }); }
 function newFamily(uidv,parent,email,pinHash){ return {id:uidv,parent:parent,email:email,pinHash:pinHash,players:[],blocked:[],created:Date.now(),consent:{at:Date.now(),disclaimerAck:true,terms:'draft-2026-11'}}; }
 function signUp(){
   openSheet({ title:'Create a parent account',
     intro:'A parent or guardian creates the account, then adds each player. Kids never sign up on their own.',
-    body:field('Parent first and last name','parent','','e.g. Jamie Smith','text',' autocomplete="name"')+field('Parent email','email','','you@example.com','email',' autocomplete="email"')+
-      field('Password','pw','','At least 8 characters','password',' autocomplete="new-password"')+
-      field('Create a parent PIN','pin','','4 to 8 digits','password',PIN_ATTR)+
+    body:field('Parent first and last name','parent','','e.g. Jamie Smith','text',' autocomplete="name"')+field('Parent email','email','','you@example.com','email',' autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false"')+
+      field('Password','pw','','At least 8 characters','password',' autocomplete="new-password" autocapitalize="none" autocorrect="off"')+showPwHTML()+'<p class="hint">Write this password down. If your phone offers a "strong password", it saves it in your Passwords app.</p>'+
+      field('Create a parent PIN','pin','','4 to 8 digits','text',PIN_ATTR)+
       '<p class="hint">The PIN is a quick grown-up check for approving trades and posts. Keep it from your player.</p>'+
-      field('Confirm parent PIN','pin2','','','password',PIN_ATTR)+consentHTML(),
+      field('Confirm parent PIN','pin2','','','text',PIN_ATTR)+consentHTML(),
     saveLabel:'Create account',
+    mount:wireShowPw,
     onSave:function(s,btn){
       var parent=val(s,'parent'), email=val(s,'email'), pw=$('[name=pw]',s).value, pin=val(s,'pin');
       if(!parent) return bad(s,'parent','Type the parent\'s name in the first box');
@@ -579,7 +587,7 @@ function signUp(){
 }
 function finishSetup(){
   openSheet({ title:'Finish setting up', intro:'Signed in as '+Cloud.user.email+'. A few details to finish your parent account.',
-    body:field('Parent first and last name','parent','','e.g. Jamie Smith','text',' autocomplete="name"')+field('Create a parent PIN','pin','','4 to 8 digits','password',PIN_ATTR)+field('Confirm parent PIN','pin2','','','password',PIN_ATTR)+consentHTML(),
+    body:field('Parent first and last name','parent','','e.g. Jamie Smith','text',' autocomplete="name"')+field('Create a parent PIN','pin','','4 to 8 digits','text',PIN_ATTR)+field('Confirm parent PIN','pin2','','','text',PIN_ATTR)+consentHTML(),
     saveLabel:'Continue',
     onSave:function(s,btn){
       var parent=val(s,'parent'), pin=val(s,'pin');
@@ -594,10 +602,10 @@ function finishSetup(){
 }
 function signIn(){
   openSheet({ title:'Parent sign in',
-    body:field('Parent email','email','','','email')+field('Password','pw','','','password',' autocomplete="current-password"')+
+    body:field('Parent email','email','','','email',' autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false"')+field('Password','pw','','','password',' autocomplete="current-password" autocapitalize="none" autocorrect="off"')+showPwHTML()+
       '<p class="hint"><a href="#" id="fp">Forgot your password?</a></p>',
     saveLabel:'Sign in',
-    mount:function(s){ $('#fp',s).addEventListener('click',function(e){ e.preventDefault();
+    mount:function(s){ wireShowPw(s); $('#fp',s).addEventListener('click',function(e){ e.preventDefault();
       var email=val(s,'email'); if(!/^\S+@\S+\.\S+$/.test(email)){ toast('Type your email above first'); return; }
       FB.sendPasswordResetEmail(auth,email).then(function(){ toast('Password reset email sent'); }).catch(function(e){ toast(authMsg(e)); }); }); },
     onSave:function(s,btn){
@@ -662,7 +670,7 @@ function parentSettings(){
   openSheet({ title:'Parent settings',
     body:field('Parent name','parent',f.parent,'')+
       '<label class="f">Parent email</label><div class="addr">'+esc(Cloud.user.email)+(verified()?' ✓ verified':' (not verified yet)')+'</div>'+
-      field('New parent PIN (leave blank to keep)','pin','','','password',PIN_ATTR)+
+      field('New parent PIN (leave blank to keep)','pin','','','text',PIN_ATTR)+
       '<label class="f">Mailing address</label><div class="addr">'+(Cloud.myAddress?esc(fmtAddr(Cloud.myAddress)):'Not added yet. You will be asked when you approve your first trade.')+'</div>'+
       '<div class="row" style="margin-top:8px"><button type="button" class="btn sm ghost" id="eaddr">'+(Cloud.myAddress?'Edit address':'Add address')+'</button><button type="button" class="btn sm ghost" id="pwr">Change password</button></div>'+
       '<label class="f">Blocked teams</label><div id="blk"></div>'+
