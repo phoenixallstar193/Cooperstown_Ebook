@@ -53,6 +53,7 @@ h2::after{content:"";flex:1;height:2px;background:var(--red);opacity:.6}
 .stack{display:flex;flex-direction:column;gap:10px}
 input[type=text],input[type=search],input[type=date],input[type=number],input[type=email],input[type=password],input[type=tel],textarea,select{width:100%;font-size:16px;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;min-height:44px}
 textarea{min-height:76px;resize:vertical}
+input.err,textarea.err{border-color:var(--red);background:#fff5f6}
 input:focus,textarea:focus,select:focus{outline:2px solid var(--gold);border-color:var(--gold)}
 label.f{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--navy);margin:12px 0 5px}
 .hint{font-size:13px;color:var(--muted);margin:4px 2px 0}
@@ -131,8 +132,8 @@ label.f{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-t
 .tabs button.on{color:var(--red)}
 .tabs .badge{position:absolute;top:4px;left:calc(50% + 6px);background:var(--red);color:#fff;border-radius:999px;font-size:11px;min-width:18px;height:18px;line-height:18px;padding:0 5px}
 .fab{position:fixed;right:16px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:19;min-height:52px;padding:0 20px;border-radius:999px;border:0;background:var(--red);color:#fff;font-weight:700;font-size:16px;box-shadow:0 4px 14px rgba(200,16,46,.45);cursor:pointer}
-.overlay{position:fixed;inset:0;background:rgba(10,18,35,.55);z-index:50;display:flex;align-items:flex-end;justify-content:center}
-.sheet{background:var(--cream);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+.overlay{position:fixed;inset:0;height:100%;height:100dvh;background:rgba(10,18,35,.55);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--cream);width:100%;max-width:640px;max-height:92vh;max-height:calc(100dvh - 16px - env(safe-area-inset-top));overscroll-behavior:contain;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
 .sheet h3{margin:0 0 4px;font-size:20px}
 .sheet .btns{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
 .sheet .btns .btn{flex:1}
@@ -509,6 +510,14 @@ function mountParkPick(s){
   }); });
 }
 function checkedVal(s,name){ var el=s.querySelector('[name='+name+']:checked'); return el?el.value:''; }
+function bad(s,name,msg){
+  toast(msg);
+  var el=s.querySelector('[name='+name+']'); if(!el) return false;
+  el.classList.add('err'); el.addEventListener('input',function(){ el.classList.remove('err'); },{once:true});
+  try{ el.scrollIntoView({block:'center',behavior:'smooth'}); }catch(e){}
+  setTimeout(function(){ try{ el.focus(); }catch(e){} },250);
+  return false;
+}
 var PIN_ATTR=' inputmode="numeric" maxlength="8" autocomplete="off"';
 
 /* ---------- parent gate (Apple/Google kids' rules) ---------- */
@@ -541,7 +550,7 @@ function newFamily(uidv,parent,email,pinHash){ return {id:uidv,parent:parent,ema
 function signUp(){
   openSheet({ title:'Create a parent account',
     intro:'A parent or guardian creates the account, then adds each player. Kids never sign up on their own.',
-    body:field('Parent first and last name','parent','','')+field('Parent email','email','','you@example.com','email')+
+    body:field('Parent first and last name','parent','','e.g. Jamie Smith','text',' autocomplete="name"')+field('Parent email','email','','you@example.com','email',' autocomplete="email"')+
       field('Password','pw','','At least 8 characters','password',' autocomplete="new-password"')+
       field('Create a parent PIN','pin','','4 to 8 digits','password',PIN_ATTR)+
       '<p class="hint">The PIN is a quick grown-up check for approving trades and posts. Keep it from your player.</p>'+
@@ -549,11 +558,11 @@ function signUp(){
     saveLabel:'Create account',
     onSave:function(s,btn){
       var parent=val(s,'parent'), email=val(s,'email'), pw=$('[name=pw]',s).value, pin=val(s,'pin');
-      if(!parent){ toast('Enter the parent name'); return false; }
-      if(!/^\S+@\S+\.\S+$/.test(email)){ toast('Enter a valid email'); return false; }
-      if(pw.length<8){ toast('Use a password with at least 8 characters'); return false; }
-      if(!/^\d{4,8}$/.test(pin)){ toast('The PIN needs 4 to 8 numbers'); return false; }
-      if(pin!==val(s,'pin2')){ toast('The PINs do not match'); return false; }
+      if(!parent) return bad(s,'parent','Type the parent\'s name in the first box');
+      if(!/^\S+@\S+\.\S+$/.test(email)) return bad(s,'email','Enter a valid email');
+      if(pw.length<8) return bad(s,'pw','Use a password with at least 8 characters');
+      if(!/^\d{4,8}$/.test(pin)) return bad(s,'pin','The PIN needs 4 to 8 numbers');
+      if(pin!==val(s,'pin2')) return bad(s,'pin2','The PINs do not match');
       if(!checkConsent(s)) return false;
       busy(btn,true);
       FB.createUserWithEmailAndPassword(auth,email,pw).then(function(cred){
@@ -568,12 +577,12 @@ function signUp(){
 }
 function finishSetup(){
   openSheet({ title:'Finish setting up', intro:'Signed in as '+Cloud.user.email+'. A few details to finish your parent account.',
-    body:field('Parent first and last name','parent','','')+field('Create a parent PIN','pin','','4 to 8 digits','password',PIN_ATTR)+field('Confirm parent PIN','pin2','','','password',PIN_ATTR)+consentHTML(),
+    body:field('Parent first and last name','parent','','e.g. Jamie Smith','text',' autocomplete="name"')+field('Create a parent PIN','pin','','4 to 8 digits','password',PIN_ATTR)+field('Confirm parent PIN','pin2','','','password',PIN_ATTR)+consentHTML(),
     saveLabel:'Continue',
     onSave:function(s,btn){
       var parent=val(s,'parent'), pin=val(s,'pin');
-      if(!parent){ toast('Enter the parent name'); return false; }
-      if(!/^\d{4,8}$/.test(pin)||pin!==val(s,'pin2')){ toast('Enter matching 4 to 8 digit PINs'); return false; }
+      if(!parent) return bad(s,'parent','Type the parent\'s name in the first box');
+      if(!/^\d{4,8}$/.test(pin)||pin!==val(s,'pin2')) return bad(s,'pin','Enter matching 4 to 8 digit PINs');
       if(!checkConsent(s)) return false;
       busy(btn,true);
       hashPin(pin).then(function(h){ return Cloud.saveFamily(newFamily(Cloud.user.uid,parent,Cloud.user.email,h)); }).then(function(){ closeSheet(); render(); }).catch(function(){ busy(btn,false); });
@@ -615,11 +624,11 @@ function editPlayer(pid, firstTime){
     mount:function(s){ mountParkPick(s); var so=$('#so',s); if(so) so.addEventListener('click',function(e){ e.preventDefault(); doSignOut(); }); },
     onSave:function(s){
       var name=val(s,'name'), team=val(s,'team'), park=checkedVal(s,'park'), week=val(s,'week'), yr=val(s,'year');
-      if(!name){ toast('Enter your player\'s first name'); return false; }
-      if(!team){ toast('Enter the team name'); return false; }
+      if(!name) return bad(s,'name','Enter your player\'s first name');
+      if(!team) return bad(s,'team','Enter the team name');
       if(!park){ toast('Pick Dreams Park or All Star Village'); return false; }
-      if(!/^\d{1,2}$/.test(week)){ toast('Enter the week number'); return false; }
-      if(!/^\d{4}$/.test(yr)){ toast('Enter the year'); return false; }
+      if(!/^\d{1,2}$/.test(week)) return bad(s,'week','Enter the week number');
+      if(!/^\d{4}$/.test(yr)) return bad(s,'year','Enter the year');
       var item=p||{id:uid()};
       item.name=name.split(' ')[0].slice(0,20); item.team=team.slice(0,60); item.park=park; item.week=String(Number(week)); item.year=yr;
       if(!p) f.players.push(item);
